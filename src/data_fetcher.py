@@ -5,7 +5,6 @@ sandbox) it falls back to deterministic offline sample data so the pipeline
 still runs end-to-end.
 """
 
-import hashlib
 import logging
 import random
 import re
@@ -30,13 +29,6 @@ from config.settings import (
 )
 
 logger = logging.getLogger(__name__)
-
-
-def _seeded_value(seed: str, lo: float, hi: float) -> float:
-    """Deterministic pseudo-random float in [lo, hi] derived from a string seed."""
-    digest = hashlib.sha256(seed.encode()).digest()
-    frac = int.from_bytes(digest[:8], "big") / (2 ** 64)
-    return lo + frac * (hi - lo)
 
 
 def _offline_fundamentals(ticker: str) -> dict:
@@ -146,72 +138,19 @@ def _fetch_real_snapshot() -> list:
     return records
 
 
-def _fetch_scstrade() -> list:
-    """Fetch the KMI30 valuation table from the SCSTRade market statistics page.
+def _find_col(header, *keywords):
+    """Return the index of the first header cell containing any keyword, else None."""
+    for i, name in enumerate(header):
+        if any(k in name for k in keywords):
+            return i
+    return None
 
-    Returns a list of fundamental dicts (one per table row). Raises on any
-    network or parsing problem so the caller can fall back to offline data.
-    """
-    resp = requests.get(
-        SCSTRADE_URL, headers=SCSTRADE_HEADERS, timeout=API_TIMEOUT
-    )
-    resp.raise_for_status()
 
-    parser = _TableParser()
-    parser.feed(resp.text)
-    if not parser.rows:
-        raise ValueError("no table found on the SCSTRade page")
-
-    # Header row: locate the columns we can map to our record shape.
-    header = [c.lower() for c in parser.rows[0]]
-
-    def _col(*keywords):
-        for i, name in enumerate(header):
-            if any(k in name for k in keywords):
-                return i
+def _cell_val(row, idx):
+    """Return the float value of row[idx], or None if idx is missing/out of range."""
+    if idx is None or idx >= len(row):
         return None
-
-    col_ticker = _col("ticker", "code", "hisse", "symbol")
-    col_price = _col("price", "fiyat", "son")
-    col_pe = _col("pe", "f/k", "f/k")
-    col_mcap = _col("market cap", "piyasa", "deger")
-    if col_ticker is None:
-        raise ValueError("could not identify the ticker column in the SCSTRade table")
-
-    records = []
-    for row in parser.rows[1:]:
-        if col_ticker >= len(row):
-            continue
-        ticker = re.sub(r"[^A-Za-z0-9]", "", row[col_ticker]).upper()
-        if not ticker:
-            continue
-
-        def _val(idx):
-            if idx is None or idx >= len(row):
-                return None
-            return _to_float(row[idx])
-
-        price = _val(col_price)
-        pe = _val(col_pe)
-        market_cap = _val(col_mcap)
-
-        # The valuation page does not carry PEG/ROE/D-E; keep neutral values
-        # so the composite score is not distorted by missing metrics.
-        records.append({
-            "ticker": ticker,
-            "price": price if price is not None else 0.0,
-            "eps": round(price / pe, 2) if price and pe else 0.0,
-            "pe": pe if pe is not None else 99.0,
-            "growth_pct": 0.0,
-            "peg": 99.0,
-            "roe_pct": 0.0,
-            "debt_to_equity": 0.0,
-            "market_cap_m": market_cap if market_cap is not None else 0.0,
-            "source": "scstrade",
-        })
-    if not records:
-        raise ValueError("no ticker rows parsed from the SCSTRade table")
-    return records
+    return _to_float(row[idx])
 
 
 def _fetch_scstrade_snapshot() -> list:
@@ -234,17 +173,11 @@ def _fetch_scstrade_snapshot() -> list:
 
     header = [c.lower() for c in parser.rows[0]]
 
-    def _col(*keywords):
-        for i, name in enumerate(header):
-            if any(k in name for k in keywords):
-                return i
-        return None
-
-    col_ticker = _col("symbol", "ticker", "code", "hisse")
-    col_price = _col("price")
-    col_eps = _col("eps annual")
-    col_pe = _col("p/e", "pe", "f/k")
-    col_roe = _col("roe")
+    col_ticker = _find_col(header, "symbol", "ticker", "code", "hisse")
+    col_price = _find_col(header, "price")
+    col_eps = _find_col(header, "eps annual")
+    col_pe = _find_col(header, "p/e", "pe", "f/k")
+    col_roe = _find_col(header, "roe")
     if col_ticker is None:
         raise ValueError("could not identify the symbol column in the SCSTRade table")
 
@@ -256,15 +189,10 @@ def _fetch_scstrade_snapshot() -> list:
         if not ticker:
             continue
 
-        def _val(idx):
-            if idx is None or idx >= len(row):
-                return None
-            return _to_float(row[idx])
-
-        price = _val(col_price)
-        eps = _val(col_eps)
-        pe = _val(col_pe)
-        roe = _val(col_roe)
+        price = _cell_val(row, col_price)
+        eps = _cell_val(row, col_eps)
+        pe = _cell_val(row, col_pe)
+        roe = _cell_val(row, col_roe)
 
         records.append({
             "ticker": ticker,
@@ -314,34 +242,33 @@ def fetch_all(tickers=None) -> list:
         tickers = KMI30_TICKERS
 
     # 1) Try the live API per ticker.
-    results = []
+    results = {}
     for ticker in tickers:
-        record = None
         if requests is not None:
             try:
-                record = _fetch_live(ticker)
+                results[ticker] = _fetch_live(ticker)
+                continue
             except Exception as exc:
                 logger.warning("Live fetch failed for %s (%s).", ticker, exc)
-        results.append(record)
+        results[ticker] = None
 
-    # 2) If the live API yielded nothing, use the real KMI 30 snapshot
-    #    (the actual SCSTRade KMI 30 Index table), then the live SCSTRade
-    #    page as a last resort.
-    if all(r is None for r in results):
-        for fetcher in (_fetch_real_snapshot, _fetch_scstrade_snapshot, _fetch_scstrade):
+    # 2) Fill any gaps from the real KMI 30 snapshot (the actual SCSTRade
+    #    KMI 30 Index table), then the live SCSTRade page as a last resort.
+    if any(r is None for r in results.values()):
+        for fetcher in (_fetch_real_snapshot, _fetch_scstrade_snapshot):
             try:
-                scstrade = {r["ticker"]: r for r in fetcher()}
+                snapshot = {r["ticker"]: r for r in fetcher()}
             except Exception as exc:
                 logger.warning("SCSTRade fetch failed (%s).", exc)
                 continue
-            for i, ticker in enumerate(tickers):
-                if results[i] is None and ticker in scstrade:
-                    results[i] = scstrade[ticker]
-            if any(r is not None for r in results):
+            for ticker in tickers:
+                if results[ticker] is None and ticker in snapshot:
+                    results[ticker] = snapshot[ticker]
+            if all(r is not None for r in results.values()):
                 break
 
     # 3) Fill any remaining gaps with offline sample data.
-    for i, ticker in enumerate(tickers):
-        if results[i] is None:
-            results[i] = _offline_fundamentals(ticker)
-    return results
+    for ticker in tickers:
+        if results[ticker] is None:
+            results[ticker] = _offline_fundamentals(ticker)
+    return [results[ticker] for ticker in tickers]
