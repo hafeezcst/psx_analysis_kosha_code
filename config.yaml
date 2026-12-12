@@ -1,0 +1,28 @@
+# PSX analysis configuration
+# Copy .env.example to .env and fill in real values before running.
+
+data:
+  # Base URL of the data source (PSX website or a market-data API).
+  base_url: "https://www.psx.com.pk"
+  # Optional API endpoint if you use a market-data provider instead of scraping.
+  api_url: ""
+  # Request timeout in seconds.
+  timeout: 15
+  # User-Agent header sent with HTTP requests.
+  user_agent: "psx-analysis/1.0"
+
+# Tickers to analyse. Empty list means "fetch the full PSX stock list".
+tickers: []
+
+# Scoring weights. Values should sum to 1.0 (they are normalised anyway).
+weights:
+  pe: 0.3
+  dividend_yield: 0.2
+  pb: 0.15
+  momentum: 0.2
+  profitability: 0.15
+
+# Output settings.
+output:
+  report_file: "report.csv"
+  top_n: 20
