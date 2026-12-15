@@ -1,14 +1,64 @@
-# KMI30 Top-5 Recommendation Report
+# KSE 100 Top-5 Recommendation Report
 
-Universe: 30 stocks | Data source: real_snapshot
+Universe: 30 stocks (KSE 100 Index, sectorid=-1) | Scope: top 30 Islamic stocks (expandable to top 100) | Data source: offline_sample
 
 | Rank | Ticker | Price | PE | PEG | ROE % | D/E | Score | Rationale |
 |------|--------|-------|----|-----|-------|-----|-------|-----------|
-| 1 | **FFC** | 576.35 | 9.86 | 99.0 | 31.41 | 0.0 | 0.75 | low PE (9.86), strong ROE (31.41%), conservative leverage (D/E 0.0) |
-| 2 | **GAL** | 524.48 | 4.66 | 99.0 | 31.15 | 0.0 | 0.75 | low PE (4.66), strong ROE (31.15%), conservative leverage (D/E 0.0) |
-| 3 | **GHNI** | 1153.89 | 7.1 | 99.0 | 30.98 | 0.0 | 0.75 | low PE (7.1), strong ROE (30.98%), conservative leverage (D/E 0.0) |
-| 4 | **PRL** | 79.15 | 3.16 | 99.0 | 36.89 | 0.0 | 0.75 | low PE (3.16), strong ROE (36.89%), conservative leverage (D/E 0.0) |
-| 5 | **SAZEW** | 1359.22 | 3.48 | 99.0 | 54.87 | 0.0 | 0.75 | low PE (3.48), strong ROE (54.87%), conservative leverage (D/E 0.0) |
+| 1 | **DOIC** | 35.96 | 5.62 | 0.15 | 31.8 | 0.46 | 0.96 | low PE (5.62), attractive PEG (0.15), strong ROE (31.8%), conservative leverage (D/E 0.46) |
+| 2 | **CFIC** | 42.15 | 4.03 | 0.15 | 25.5 | 0.32 | 0.9365 | low PE (4.03), attractive PEG (0.15), strong ROE (25.5%), conservative leverage (D/E 0.32) |
+| 3 | **EDIC** | 58.88 | 7.25 | 0.24 | 27.3 | 0.46 | 0.933 | low PE (7.25), attractive PEG (0.24), strong ROE (27.3%), conservative leverage (D/E 0.46) |
+| 4 | **BBIC** | 39.27 | 4.66 | 0.27 | 32.9 | 0.86 | 0.8985 | low PE (4.66), attractive PEG (0.27), strong ROE (32.9%) |
+| 5 | **ESIC** | 78.08 | 13.51 | 0.4 | 30.4 | 0.93 | 0.8438 | low PE (13.51), attractive PEG (0.4), strong ROE (30.4%) |
+| 6 | **CDIC** | 50.41 | 4.24 | 0.15 | 13.3 | 0.45 | 0.7945 | low PE (4.24), attractive PEG (0.15), conservative leverage (D/E 0.45) |
+| 7 | **DYIC** | 54.36 | 5.66 | 0.14 | 19.3 | 1.07 | 0.7592 | low PE (5.66), attractive PEG (0.14) |
+| 8 | **BDIC** | 42.09 | 4.61 | 0.34 | 25.9 | 1.96 | 0.759 | low PE (4.61), attractive PEG (0.34), strong ROE (25.9%) |
+| 9 | **BFIC** | 41.03 | 4.14 | 0.19 | 25.6 | 1.9 | 0.756 | low PE (4.14), attractive PEG (0.19), strong ROE (25.6%) |
+| 10 | **DGIC** | 39.52 | 5.45 | 0.36 | 25.1 | 1.93 | 0.751 | low PE (5.45), attractive PEG (0.36), strong ROE (25.1%) |
+| 11 | **EPIC** | 168.99 | 14.82 | 0.5 | 17.5 | 0.62 | 0.7501 | low PE (14.82), attractive PEG (0.5) |
+| 12 | **FFC** | 576.35 | 9.86 | 99.0 | 31.41 | 0.0 | 0.75 | low PE (9.86), strong ROE (31.41%), conservative leverage (D/E 0.0) |
+| 13 | **GAL** | 524.48 | 4.66 | 99.0 | 31.15 | 0.0 | 0.75 | low PE (4.66), strong ROE (31.15%), conservative leverage (D/E 0.0) |
+| 14 | **GHNI** | 1153.89 | 7.1 | 99.0 | 30.98 | 0.0 | 0.75 | low PE (7.1), strong ROE (30.98%), conservative leverage (D/E 0.0) |
+| 15 | **PRL** | 79.15 | 3.16 | 99.0 | 36.89 | 0.0 | 0.75 | low PE (3.16), strong ROE (36.89%), conservative leverage (D/E 0.0) |
+| 16 | **SAZEW** | 1359.22 | 3.48 | 99.0 | 54.87 | 0.0 | 0.75 | low PE (3.48), strong ROE (54.87%), conservative leverage (D/E 0.0) |
+| 17 | **SSGC** | 22.95 | 7.52 | 99.0 | 32.52 | 0.0 | 0.75 | low PE (7.52), strong ROE (32.52%), conservative leverage (D/E 0.0) |
+| 18 | **BEIC** | 128.47 | 11.03 | 0.52 | 6.3 | 0.18 | 0.7468 | low PE (11.03), attractive PEG (0.52), conservative leverage (D/E 0.18) |
+| 19 | **MEBL** | 539.54 | 10.91 | 99.0 | 31.89 | 0.0 | 0.7386 | low PE (10.91), strong ROE (31.89%), conservative leverage (D/E 0.0) |
+| 20 | **ANIC** | 29.61 | 4.22 | 0.31 | 23.7 | 2.13 | 0.737 | low PE (4.22), attractive PEG (0.31), strong ROE (23.7%) |
+| 21 | **ABPCL** | 88.17 | 7.52 | 0.31 | 8.5 | 0.58 | 0.7265 | low PE (7.52), attractive PEG (0.31), conservative leverage (D/E 0.58) |
+| 22 | **EFERT** | 217.4 | 12.21 | 99.0 | 52.87 | 0.0 | 0.7224 | low PE (12.21), strong ROE (52.87%), conservative leverage (D/E 0.0) |
+| 23 | **MARI** | 693.8 | 9.57 | 99.0 | 27.0 | 0.0 | 0.72 | low PE (9.57), strong ROE (27.0%), conservative leverage (D/E 0.0) |
+| 24 | **DVIC** | 20.35 | 3.92 | 0.23 | 17.4 | 1.25 | 0.7125 | low PE (3.92), attractive PEG (0.23) |
+| 25 | **AKHC** | 142.37 | 12.37 | 0.31 | 16.2 | 1.03 | 0.7047 | low PE (12.37), attractive PEG (0.31) |
+
+## Equity Allocation — PKR 40,000,000 across top 25 stocks
+
+| Rank | Ticker | Weight % | Allocation (PKR) | Shares (at price) |
+|------|--------|----------|------------------|-------------------|
+| 1 | **DOIC** | 4.00% | 1,600,000 | 44,493 |
+| 2 | **CFIC** | 4.00% | 1,600,000 | 37,959 |
+| 3 | **EDIC** | 4.00% | 1,600,000 | 27,173 |
+| 4 | **BBIC** | 4.00% | 1,600,000 | 40,743 |
+| 5 | **ESIC** | 4.00% | 1,600,000 | 20,491 |
+| 6 | **CDIC** | 4.00% | 1,600,000 | 31,739 |
+| 7 | **DYIC** | 4.00% | 1,600,000 | 29,433 |
+| 8 | **BDIC** | 4.00% | 1,600,000 | 38,013 |
+| 9 | **BFIC** | 4.00% | 1,600,000 | 38,995 |
+| 10 | **DGIC** | 4.00% | 1,600,000 | 40,485 |
+| 11 | **EPIC** | 4.00% | 1,600,000 | 9,468 |
+| 12 | **FFC** | 4.00% | 1,600,000 | 2,776 |
+| 13 | **GAL** | 4.00% | 1,600,000 | 3,050 |
+| 14 | **GHNI** | 4.00% | 1,600,000 | 1,386 |
+| 15 | **PRL** | 4.00% | 1,600,000 | 20,214 |
+| 16 | **SAZEW** | 4.00% | 1,600,000 | 1,177 |
+| 17 | **SSGC** | 4.00% | 1,600,000 | 69,716 |
+| 18 | **BEIC** | 4.00% | 1,600,000 | 12,454 |
+| 19 | **MEBL** | 4.00% | 1,600,000 | 2,965 |
+| 20 | **ANIC** | 4.00% | 1,600,000 | 54,035 |
+| 21 | **ABPCL** | 4.00% | 1,600,000 | 18,146 |
+| 22 | **EFERT** | 4.00% | 1,600,000 | 7,359 |
+| 23 | **MARI** | 4.00% | 1,600,000 | 2,306 |
+| 24 | **DVIC** | 4.00% | 1,600,000 | 78,624 |
+| 25 | **AKHC** | 4.00% | 1,600,000 | 11,238 |
 
 ---
-*Generated by psx_analysis. Scores are 0-1 composite of PE, PEG, ROE, and debt metrics.*
+*Generated by psx_analysis. Scores are 0-1 composite of PE, PEG, ROE, and debt metrics. Allocation is equal-weighted; shares are whole units at the listed price.*
