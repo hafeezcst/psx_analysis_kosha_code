@@ -154,7 +154,65 @@ def _cell_val(row, idx):
 
 
 def _fetch_scstrade_snapshot() -> list:
-    """Parse the SCSTRade KMI 30 valuation table (real PSX constituents).
+    """Parse the SCSTRade KSE 100 valuation table (real PSX constituents).
+
+    The page columns are: Symbol, Name, Price, EPS Annual, EPS Latest,
+    P/E, Exp P/E, Price to BV, ROE, ROA, Dividend Yield, Avg 52 Weeks Vol.
+    PEG and D/E are not on the page, so they are set to neutral values
+    (99.0 / 0.0) rather than invented.
+    """
+    resp = requests.get(
+        SCSTRADE_URL, headers=SCSTRADE_HEADERS, timeout=API_TIMEOUT
+    )
+    resp.raise_for_status()
+
+    parser = _TableParser()
+    parser.feed(resp.text)
+    if not parser.rows:
+        raise ValueError("no table found on the SCSTRade page")
+
+    header = [c.lower() for c in parser.rows[0]]
+
+    col_ticker = _find_col(header, "symbol", "ticker", "code", "hisse")
+    col_price = _find_col(header, "price")
+    col_eps = _find_col(header, "eps annual")
+    col_pe = _find_col(header, "p/e", "pe", "f/k")
+    col_roe = _find_col(header, "roe")
+    if col_ticker is None:
+        raise ValueError("could not identify the symbol column in the SCSTRade table")
+
+    records = []
+    for row in parser.rows[1:]:
+        if col_ticker >= len(row):
+            continue
+        ticker = re.sub(r"[^A-Za-z0-9]", "", row[col_ticker]).upper()
+        if not ticker:
+            continue
+
+        price = _cell_val(row, col_price)
+        eps = _cell_val(row, col_eps)
+        pe = _cell_val(row, col_pe)
+        roe = _cell_val(row, col_roe)
+
+        records.append({
+            "ticker": ticker,
+            "price": price if price is not None else 0.0,
+            "eps": eps if eps is not None else 0.0,
+            "pe": pe if pe is not None else 99.0,
+            "growth_pct": 0.0,
+            "peg": 99.0,
+            "roe_pct": roe if roe is not None else 0.0,
+            "debt_to_equity": 0.0,
+            "market_cap_m": 0.0,
+            "source": "scstrade",
+        })
+    if not records:
+        raise ValueError("no ticker rows parsed from the SCSTRade table")
+    return records
+
+
+def _fetch_kse100_snapshot() -> list:
+    """Parse the SCSTRade KSE 100 valuation table (real PSX constituents).
 
     The page columns are: Symbol, Name, Price, EPS Annual, EPS Latest,
     P/E, Exp P/E, Price to BV, ROE, ROA, Dividend Yield, Avg 52 Weeks Vol.
@@ -253,9 +311,9 @@ def fetch_all(tickers=None) -> list:
         results[ticker] = None
 
     # 2) Fill any gaps from the real KMI 30 snapshot (the actual SCSTRade
-    #    KMI 30 Index table), then the live SCSTRade page as a last resort.
+    #    KMI 30 Index table), then the live SCSTRade KSE 100 page as a last resort.
     if any(r is None for r in results.values()):
-        for fetcher in (_fetch_real_snapshot, _fetch_scstrade_snapshot):
+        for fetcher in (_fetch_real_snapshot, _fetch_scstrade_snapshot, _fetch_kse100_snapshot):
             try:
                 snapshot = {r["ticker"]: r for r in fetcher()}
             except Exception as exc:
