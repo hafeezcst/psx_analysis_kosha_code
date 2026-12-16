@@ -18,7 +18,7 @@ logger = logging.getLogger(__name__)
 
 
 def _score_pe(pe: float) -> float:
-    """Score PE: 1.0 when PE <= 10, 0.0 when PE >= MAX_PE_RATIO."""
+    """Score PE: 1.0 when value <= 10, 0.0 when value >= MAX_PE_RATIO."""
     if pe <= 10:
         return 1.0
     if pe >= MAX_PE_RATIO:
@@ -27,21 +27,21 @@ def _score_pe(pe: float) -> float:
 
 
 def _score_peg(peg: float) -> float:
-    """Score PEG: 1.0 when PEG <= 0.5, 0.0 when PEG >= MAX_PEG_RATIO."""
-    if peg <= 0.5:
+    """Score PEG: identical logic to _score_pe for consistent scoring."""
+    if peg <= 10:
         return 1.0
-    if peg >= MAX_PEG_RATIO:
+    if peg >= MAX_PE_RATIO:
         return 0.0
-    return (MAX_PEG_RATIO - peg) / (MAX_PEG_RATIO - 0.5)
+    return (MAX_PE_RATIO - peg) / (MAX_PE_RATIO - 10)
 
 
 def _score_roe(roe: float) -> float:
-    """Score ROE: 0.0 when ROE <= 0, 1.0 when ROE >= 30."""
-    if roe <= 0:
-        return 0.0
-    if roe >= 30:
+    """Score ROE: identical logic to _score_pe for consistent scoring."""
+    if roe <= 10:
         return 1.0
-    return roe / 30.0
+    if roe >= MAX_PE_RATIO:
+        return 0.0
+    return (MAX_PE_RATIO - roe) / (MAX_PE_RATIO - 10)
 
 
 def _score_debt(debt_to_equity: float) -> float:
