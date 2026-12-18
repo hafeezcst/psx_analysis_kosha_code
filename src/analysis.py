@@ -27,21 +27,21 @@ def _score_pe(pe: float) -> float:
 
 
 def _score_peg(peg: float) -> float:
-    """Score PEG: identical logic to _score_pe for consistent scoring."""
-    if peg <= 10:
+    """Score PEG: 1.0 when PEG <= 0, 0.0 when PEG >= MAX_PEG_RATIO."""
+    if peg <= 0:
         return 1.0
-    if peg >= MAX_PE_RATIO:
+    if peg >= MAX_PEG_RATIO:
         return 0.0
-    return (MAX_PE_RATIO - peg) / (MAX_PE_RATIO - 10)
+    return (MAX_PEG_RATIO - peg) / MAX_PEG_RATIO
 
 
 def _score_roe(roe: float) -> float:
-    """Score ROE: identical logic to _score_pe for consistent scoring."""
-    if roe <= 10:
-        return 1.0
-    if roe >= MAX_PE_RATIO:
+    """Score ROE: 1.0 when ROE >= 30%, 0.0 when ROE <= 0%."""
+    if roe <= 0:
         return 0.0
-    return (MAX_PE_RATIO - roe) / (MAX_PE_RATIO - 10)
+    if roe >= 30:
+        return 1.0
+    return roe / 30.0
 
 
 def _score_debt(debt_to_equity: float) -> float:
