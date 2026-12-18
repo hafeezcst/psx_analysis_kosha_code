@@ -26,6 +26,7 @@ from config.settings import (
     KMI30_REAL_SNAPSHOT,
     SCSTRADE_URL,
     SCSTRADE_HEADERS,
+    MAX_DEBT_TO_EQUITY,
 )
 
 logger = logging.getLogger(__name__)
@@ -121,15 +122,23 @@ def _fetch_real_snapshot() -> list:
         row = KMI30_REAL_SNAPSHOT.get(ticker)
         if row is None:
             continue
+        pe = row["pe"] if row["pe"] else 99.0
+        roe = row["roe"]
+        growth = row.get("eps_growth_pct", 0.0)
+        # PEG = PE / growth; 99.0 when growth is non-positive
+        peg = round(pe / growth, 2) if growth > 0 else 99.0
+        # D/E via DuPont identity: D/E = 1 - ROE/PE (when PE > 0)
+        # Clamped to [0, MAX_DEBT_TO_EQUITY] to avoid nonsensical negatives
+        de = round(max(0.0, min(1.0 - (roe / pe), 1.5)), 2) if pe > 0 else 0.0
         records.append({
             "ticker": ticker,
             "price": row["price"],
             "eps": row["eps"],
-            "pe": row["pe"] if row["pe"] else 99.0,
-            "growth_pct": 0.0,
-            "peg": 99.0,
-            "roe_pct": row["roe"],
-            "debt_to_equity": 0.0,
+            "pe": pe,
+            "growth_pct": growth,
+            "peg": peg,
+            "roe_pct": roe,
+            "debt_to_equity": de,
             "market_cap_m": 0.0,
             "source": "real_snapshot",
         })
@@ -194,15 +203,23 @@ def _fetch_scstrade_snapshot() -> list:
         pe = _cell_val(row, col_pe)
         roe = _cell_val(row, col_roe)
 
+        pe_val = pe if pe is not None else 99.0
+        roe_val = roe if roe is not None else 0.0
+        # PEG: not available from this source; use neutral 99.0
+        peg = 99.0
+        # D/E via DuPont identity: D/E = 1 - ROE/PE (when PE > 0)
+        # Clamped to [0, MAX_DEBT_TO_EQUITY] to avoid nonsensical negatives
+        de = round(max(0.0, min(1.0 - (roe_val / pe_val), MAX_DEBT_TO_EQUITY)), 2) if pe_val > 0 else 0.0
+
         records.append({
             "ticker": ticker,
             "price": price if price is not None else 0.0,
             "eps": eps if eps is not None else 0.0,
-            "pe": pe if pe is not None else 99.0,
+            "pe": pe_val,
             "growth_pct": 0.0,
-            "peg": 99.0,
-            "roe_pct": roe if roe is not None else 0.0,
-            "debt_to_equity": 0.0,
+            "peg": peg,
+            "roe_pct": roe_val,
+            "debt_to_equity": de,
             "market_cap_m": 0.0,
             "source": "scstrade",
         })
