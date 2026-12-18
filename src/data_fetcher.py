@@ -24,6 +24,8 @@ from config.settings import (
     API_TIMEOUT,
     KMI30_TICKERS,
     KMI30_REAL_SNAPSHOT,
+    KMI100_TICKERS,
+    KMI100_REAL_SNAPSHOT,
     SCSTRADE_URL,
     SCSTRADE_HEADERS,
 )
@@ -52,6 +54,7 @@ def _offline_fundamentals(ticker: str) -> dict:
         "roe_pct": roe,
         "debt_to_equity": debt_to_equity,
         "market_cap_m": market_cap,
+        "dividend_per_share": 0.0,
         "source": "offline_sample",
     }
 
