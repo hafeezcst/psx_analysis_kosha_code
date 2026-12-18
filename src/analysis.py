@@ -9,7 +9,6 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 from config.settings import (
     MAX_PE_RATIO,
     MAX_PEG_RATIO,
-    MIN_ROE,
     MAX_DEBT_TO_EQUITY,
     WEIGHTS,
 )
@@ -18,7 +17,9 @@ logger = logging.getLogger(__name__)
 
 
 def _score_pe(pe: float) -> float:
-    """Score PE: 1.0 when value <= 10, 0.0 when value >= MAX_PE_RATIO."""
+    """Score PE: 0.0 when PE <= 0, 1.0 when value <= 10, 0.0 when value >= MAX_PE_RATIO."""
+    if pe <= 0:
+        return 0.0
     if pe <= 10:
         return 1.0
     if pe >= MAX_PE_RATIO:
@@ -46,6 +47,8 @@ def _score_roe(roe: float) -> float:
 
 def _score_debt(debt_to_equity: float) -> float:
     """Score debt: 1.0 when D/E <= 0.2, 0.0 when D/E >= MAX_DEBT_TO_EQUITY."""
+    if debt_to_equity < 0:
+        return 0.0
     if debt_to_equity <= 0.2:
         return 1.0
     if debt_to_equity >= MAX_DEBT_TO_EQUITY:
