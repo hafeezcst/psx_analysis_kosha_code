@@ -124,5 +124,8 @@ WEIGHTS = {
 }
 
 # --- Output ---
-TOP_N = 5
+TOP_N = 25
 OUTPUT_DIR = "output"
+
+# --- Return filter ---
+MIN_RETURN_PCT = 20.0  # minimum expected return percentage to include a stock

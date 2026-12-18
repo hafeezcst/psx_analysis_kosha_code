@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
-<head><meta charset="utf-8"><title>KSE 100 Top-5 Report</title>
+<head><meta charset="utf-8"><title>KSE 100 Top-25 Report</title>
 <style>
 body{font-family:system-ui,sans-serif;margin:2rem;}
 table{border-collapse:collapse;width:100%;}
@@ -9,16 +9,31 @@ th{background:#f4f4f4;}
 tr:nth-child(even){background:#fafafa;}
 </style></head>
 <body>
-<h1>KSE 100 Top-5 Recommendation Report</h1>
-<p>Universe: 30 stocks (KSE 100 Index, sectorid=-1) &middot; Scope: top 30 Islamic stocks (expandable to top 100) &middot; Data source: offline_sample</p>
+<h1>KSE 100 Top-25 Recommendation Report</h1>
+<p>Universe: 20 stocks (KSE 100 Index, sectorid=-1) &middot; Scope: top 30 Islamic stocks (expandable to top 100) &middot; Data source: offline_sample</p>
 <table>
-<thead><tr><th>Rank</th><th>Ticker</th><th>Price</th><th>PE</th><th>PEG</th><th>ROE %</th><th>D/E</th><th>Score</th><th>Rationale</th></tr></thead>
+<thead><tr><th>Rank</th><th>Ticker</th><th>Index</th><th>Price</th><th>PE</th><th>PEG</th><th>ROE %</th><th>D/E</th><th>Div Yield %</th><th>Est Return %</th><th>Score</th><th>Rationale</th></tr></thead>
 <tbody>
-<tr><td>1</td><td><b>DOIC</b></td><td>35.96</td><td>5.62</td><td>0.15</td><td>31.8</td><td>0.46</td><td>0.96</td><td>low PE (5.62), attractive PEG (0.15), strong ROE (31.8%), conservative leverage (D/E 0.46)</td></tr>
-<tr><td>2</td><td><b>CFIC</b></td><td>42.15</td><td>4.03</td><td>0.15</td><td>25.5</td><td>0.32</td><td>0.9365</td><td>low PE (4.03), attractive PEG (0.15), strong ROE (25.5%), conservative leverage (D/E 0.32)</td></tr>
-<tr><td>3</td><td><b>EDIC</b></td><td>58.88</td><td>7.25</td><td>0.24</td><td>27.3</td><td>0.46</td><td>0.933</td><td>low PE (7.25), attractive PEG (0.24), strong ROE (27.3%), conservative leverage (D/E 0.46)</td></tr>
-<tr><td>4</td><td><b>BBIC</b></td><td>39.27</td><td>4.66</td><td>0.27</td><td>32.9</td><td>0.86</td><td>0.8985</td><td>low PE (4.66), attractive PEG (0.27), strong ROE (32.9%)</td></tr>
-<tr><td>5</td><td><b>ESIC</b></td><td>78.08</td><td>13.51</td><td>0.4</td><td>30.4</td><td>0.93</td><td>0.8438</td><td>low PE (13.51), attractive PEG (0.4), strong ROE (30.4%)</td></tr>
+<tr><td>1</td><td><b>CFIC</b></td><td>KMI100-only</td><td>42.15</td><td>4.03</td><td>0.15</td><td>25.5</td><td>0.32</td><td>0.76</td><td>25.57</td><td>0.9178</td><td>low PE (4.03), attractive PEG (0.15), strong ROE (25.5%), conservative leverage (D/E 0.32)</td></tr>
+<tr><td>2</td><td><b>EDIC</b></td><td>KMI100-only</td><td>58.88</td><td>7.25</td><td>0.24</td><td>27.3</td><td>0.46</td><td>12.69</td><td>26.48</td><td>0.903</td><td>low PE (7.25), attractive PEG (0.24), strong ROE (27.3%), conservative leverage (D/E 0.46)</td></tr>
+<tr><td>3</td><td><b>BBIC</b></td><td>KMI100-only</td><td>39.27</td><td>4.66</td><td>0.27</td><td>32.9</td><td>0.86</td><td>7.16</td><td>28.62</td><td>0.8647</td><td>low PE (4.66), attractive PEG (0.27), strong ROE (32.9%)</td></tr>
+<tr><td>4</td><td><b>CDIC</b></td><td>KMI100-only</td><td>50.41</td><td>4.24</td><td>0.15</td><td>13.3</td><td>0.45</td><td>7.27</td><td>30.85</td><td>0.7758</td><td>low PE (4.24), attractive PEG (0.15), conservative leverage (D/E 0.45)</td></tr>
+<tr><td>5</td><td><b>GAL</b></td><td>KMI30</td><td>524.48</td><td>4.66</td><td>99.0</td><td>31.15</td><td>0.0</td><td>0.0</td><td>21.46</td><td>0.75</td><td>low PE (4.66), strong ROE (31.15%), conservative leverage (D/E 0.0)</td></tr>
+<tr><td>6</td><td><b>PRL</b></td><td>KMI30</td><td>79.15</td><td>3.16</td><td>99.0</td><td>36.89</td><td>0.0</td><td>0.0</td><td>31.65</td><td>0.75</td><td>low PE (3.16), strong ROE (36.89%), conservative leverage (D/E 0.0)</td></tr>
+<tr><td>7</td><td><b>SAZEW</b></td><td>KMI30</td><td>1359.22</td><td>3.48</td><td>99.0</td><td>54.87</td><td>0.0</td><td>0.0</td><td>28.74</td><td>0.75</td><td>low PE (3.48), strong ROE (54.87%), conservative leverage (D/E 0.0)</td></tr>
+<tr><td>8</td><td><b>DYIC</b></td><td>KMI100-only</td><td>54.36</td><td>5.66</td><td>0.14</td><td>19.3</td><td>1.07</td><td>3.26</td><td>20.93</td><td>0.7417</td><td>low PE (5.66), attractive PEG (0.14)</td></tr>
+<tr><td>9</td><td><b>BFIC</b></td><td>KMI100-only</td><td>41.03</td><td>4.14</td><td>0.19</td><td>25.6</td><td>1.9</td><td>5.01</td><td>29.16</td><td>0.7323</td><td>low PE (4.14), attractive PEG (0.19), strong ROE (25.6%)</td></tr>
+<tr><td>10</td><td><b>BDIC</b></td><td>KMI100-only</td><td>42.09</td><td>4.61</td><td>0.34</td><td>25.9</td><td>1.96</td><td>8.61</td><td>30.3</td><td>0.7165</td><td>low PE (4.61), attractive PEG (0.34), strong ROE (25.9%)</td></tr>
+<tr><td>11</td><td><b>DGIC</b></td><td>KMI100-only</td><td>39.52</td><td>5.45</td><td>0.36</td><td>25.1</td><td>1.93</td><td>13.42</td><td>31.77</td><td>0.706</td><td>low PE (5.45), attractive PEG (0.36), strong ROE (25.1%)</td></tr>
+<tr><td>12</td><td><b>ANIC</b></td><td>KMI100-only</td><td>29.61</td><td>4.22</td><td>0.31</td><td>23.7</td><td>2.13</td><td>6.64</td><td>30.34</td><td>0.6982</td><td>low PE (4.22), attractive PEG (0.31), strong ROE (23.7%)</td></tr>
+<tr><td>13</td><td><b>DVIC</b></td><td>KMI100-only</td><td>20.35</td><td>3.92</td><td>0.23</td><td>17.4</td><td>1.25</td><td>10.78</td><td>36.29</td><td>0.6837</td><td>low PE (3.92), attractive PEG (0.23)</td></tr>
+<tr><td>14</td><td><b>SNGP</b></td><td>KMI30</td><td>87.23</td><td>3.79</td><td>99.0</td><td>20.65</td><td>0.0</td><td>0.0</td><td>26.39</td><td>0.6565</td><td>low PE (3.79), conservative leverage (D/E 0.0)</td></tr>
+<tr><td>15</td><td><b>ATRL</b></td><td>KMI30</td><td>874.34</td><td>4.22</td><td>99.0</td><td>12.79</td><td>0.0</td><td>0.0</td><td>23.7</td><td>0.5779</td><td>low PE (4.22), conservative leverage (D/E 0.0)</td></tr>
+<tr><td>16</td><td><b>ATIC</b></td><td>KMI100-only</td><td>114.74</td><td>12.25</td><td>1.19</td><td>19.7</td><td>1.92</td><td>13.39</td><td>21.55</td><td>0.5201</td><td>low PE (12.25)</td></tr>
+<tr><td>17</td><td><b>DFIC</b></td><td>KMI100-only</td><td>31.05</td><td>3.84</td><td>0.31</td><td>4.6</td><td>1.76</td><td>5.48</td><td>31.52</td><td>0.5072</td><td>low PE (3.84), attractive PEG (0.31)</td></tr>
+<tr><td>18</td><td><b>ASCL</b></td><td>KMI100-only</td><td>148.42</td><td>14.02</td><td>0.51</td><td>2.0</td><td>0.86</td><td>12.89</td><td>20.02</td><td>0.5045</td><td>low PE (14.02), attractive PEG (0.51)</td></tr>
+<tr><td>19</td><td><b>DIIC</b></td><td>KMI100-only</td><td>31.94</td><td>7.62</td><td>2.46</td><td>18.3</td><td>1.05</td><td>10.11</td><td>23.23</td><td>0.5022</td><td>low PE (7.62)</td></tr>
+<tr><td>20</td><td><b>NML</b></td><td>KMI30</td><td>128.06</td><td>3.12</td><td>99.0</td><td>0.0</td><td>0.0</td><td>0.0</td><td>32.05</td><td>0.45</td><td>low PE (3.12), conservative leverage (D/E 0.0)</td></tr>
 </tbody>
 </table>
 <p><em>Generated by psx_analysis.</em></p>

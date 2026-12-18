@@ -34,19 +34,21 @@ def generate_markdown(ranked: list, top_n: int = None) -> str:
     top = ranked[:top_n]
 
     lines = [
-        "# KSE 100 Top-5 Recommendation Report",
+        f"# KSE 100 Top-{top_n} Recommendation Report",
         "",
         f"Universe: {len(ranked)} stocks (KSE 100 Index, sectorid=-1) | "
         f"Scope: top 30 Islamic stocks (expandable to top 100) | "
         f"Data source: {top[0]['source'] if top else 'n/a'}",
         "",
-        "| Rank | Ticker | Price | PE | PEG | ROE % | D/E | Score | Rationale |",
-        "|------|--------|-------|----|-----|-------|-----|-------|-----------|",
+        "| Rank | Ticker | Index | Price | PE | PEG | ROE % | D/E | Div Yield % | Est Return % | Score | Rationale |",
+        "|------|--------|-------|-------|----|-----|-------|-----|-------------|--------------|-------|-----------|",
     ]
     for s in top:
         lines.append(
-            f"| {s['rank']} | **{s['ticker']}** | {s['price']} | {s['pe']} "
+            f"| {s['rank']} | **{s['ticker']}** | {s.get('index_membership', 'n/a')} "
+            f"| {s['price']} | {s['pe']} "
             f"| {s['peg']} | {s['roe_pct']} | {s['debt_to_equity']} "
+            f"| {s.get('dividend_yield', 0.0)} | {s.get('est_return_pct', 0.0)} "
             f"| {s['composite_score']} | {_rationale(s)} |"
         )
     lines += [
@@ -68,8 +70,10 @@ def generate_html(ranked: list, top_n: int = None) -> str:
     for s in top:
         rows += (
             f"<tr><td>{s['rank']}</td><td><b>{s['ticker']}</b></td>"
+            f"<td>{s.get('index_membership', 'n/a')}</td>"
             f"<td>{s['price']}</td><td>{s['pe']}</td><td>{s['peg']}</td>"
             f"<td>{s['roe_pct']}</td><td>{s['debt_to_equity']}</td>"
+            f"<td>{s.get('dividend_yield', 0.0)}</td><td>{s.get('est_return_pct', 0.0)}</td>"
             f"<td>{s['composite_score']}</td><td>{_rationale(s)}</td></tr>\n"
         )
 
@@ -87,7 +91,7 @@ tr:nth-child(even){{background:#fafafa;}}
 <h1>KSE 100 Top-{top_n} Recommendation Report</h1>
 <p>Universe: {len(ranked)} stocks (KSE 100 Index, sectorid=-1) &middot; Scope: top 30 Islamic stocks (expandable to top 100) &middot; Data source: {top[0]['source'] if top else 'n/a'}</p>
 <table>
-<thead><tr><th>Rank</th><th>Ticker</th><th>Price</th><th>PE</th><th>PEG</th><th>ROE %</th><th>D/E</th><th>Score</th><th>Rationale</th></tr></thead>
+<thead><tr><th>Rank</th><th>Ticker</th><th>Index</th><th>Price</th><th>PE</th><th>PEG</th><th>ROE %</th><th>D/E</th><th>Div Yield %</th><th>Est Return %</th><th>Score</th><th>Rationale</th></tr></thead>
 <tbody>
 {rows}</tbody>
 </table>

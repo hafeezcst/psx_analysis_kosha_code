@@ -26,6 +26,7 @@ from config.settings import (
     KMI30_REAL_SNAPSHOT,
     SCSTRADE_URL,
     SCSTRADE_HEADERS,
+    MIN_RETURN_PCT,
 )
 
 logger = logging.getLogger(__name__)
@@ -52,6 +53,7 @@ def _offline_fundamentals(ticker: str) -> dict:
         "roe_pct": roe,
         "debt_to_equity": debt_to_equity,
         "market_cap_m": market_cap,
+        "dividend_yield": round(rng.uniform(0, 15), 2),
         "source": "offline_sample",
     }
 
@@ -131,6 +133,7 @@ def _fetch_real_snapshot() -> list:
             "roe_pct": row["roe"],
             "debt_to_equity": 0.0,
             "market_cap_m": 0.0,
+            "dividend_yield": 0.0,
             "source": "real_snapshot",
         })
     if not records:
@@ -178,6 +181,7 @@ def _fetch_scstrade_snapshot() -> list:
     col_eps = _find_col(header, "eps annual")
     col_pe = _find_col(header, "p/e", "pe", "f/k")
     col_roe = _find_col(header, "roe")
+    col_div = _find_col(header, "dividend")
     if col_ticker is None:
         raise ValueError("could not identify the symbol column in the SCSTRade table")
 
@@ -193,6 +197,7 @@ def _fetch_scstrade_snapshot() -> list:
         eps = _cell_val(row, col_eps)
         pe = _cell_val(row, col_pe)
         roe = _cell_val(row, col_roe)
+        div_yield = _cell_val(row, col_div)
 
         records.append({
             "ticker": ticker,
@@ -204,6 +209,7 @@ def _fetch_scstrade_snapshot() -> list:
             "roe_pct": roe if roe is not None else 0.0,
             "debt_to_equity": 0.0,
             "market_cap_m": 0.0,
+            "dividend_yield": div_yield if div_yield is not None else 0.0,
             "source": "scstrade",
         })
     if not records:
@@ -236,6 +242,7 @@ def _fetch_kse100_snapshot() -> list:
     col_eps = _find_col(header, "eps annual")
     col_pe = _find_col(header, "p/e", "pe", "f/k")
     col_roe = _find_col(header, "roe")
+    col_div = _find_col(header, "dividend")
     if col_ticker is None:
         raise ValueError("could not identify the symbol column in the SCSTRade table")
 
@@ -251,6 +258,7 @@ def _fetch_kse100_snapshot() -> list:
         eps = _cell_val(row, col_eps)
         pe = _cell_val(row, col_pe)
         roe = _cell_val(row, col_roe)
+        div_yield = _cell_val(row, col_div)
 
         records.append({
             "ticker": ticker,
@@ -262,6 +270,7 @@ def _fetch_kse100_snapshot() -> list:
             "roe_pct": roe if roe is not None else 0.0,
             "debt_to_equity": 0.0,
             "market_cap_m": 0.0,
+            "dividend_yield": div_yield if div_yield is not None else 0.0,
             "source": "scstrade",
         })
     if not records:
@@ -285,6 +294,7 @@ def _fetch_live(ticker: str) -> dict:
         "roe_pct": data.get("roe_pct", 0.0),
         "debt_to_equity": data.get("debt_to_equity", 0.0),
         "market_cap_m": data.get("market_cap_m", 0.0),
+        "dividend_yield": data.get("dividend_yield", 0.0),
         "source": "live_api",
     }
 
