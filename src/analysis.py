@@ -94,12 +94,12 @@ def rank_stocks(records: list, top_n: int = 30, min_return: float = None) -> lis
     are included in the ranking.
     """
     scored = [score_stock(r) for r in records]
-    
+
     # Filter by minimum expected return if specified
     if min_return is not None:
         scored = [r for r in scored if r["expected_return"] >= min_return]
         logger.info("Filtered %d stocks with expected return >= %.1f%%", len(scored), min_return)
-    
+
     scored.sort(key=lambda r: r["composite_score"], reverse=True)
     for i, r in enumerate(scored, 1):
         r["rank"] = i
