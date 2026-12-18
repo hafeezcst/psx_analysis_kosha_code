@@ -9,7 +9,6 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 from config.settings import (
     MAX_PE_RATIO,
     MAX_PEG_RATIO,
-    MIN_ROE,
     MAX_DEBT_TO_EQUITY,
     WEIGHTS,
 )
@@ -18,7 +17,7 @@ logger = logging.getLogger(__name__)
 
 
 def _score_pe(pe: float) -> float:
-    """Score PE: 1.0 when PE <= 10, 0.0 when PE >= MAX_PE_RATIO."""
+    """Score PE: 0.0 when PE <= 0, 1.0 when value <= 10, 0.0 when value >= MAX_PE_RATIO."""
     if pe <= 0:
         return 0.0
     if pe <= 10:
@@ -29,23 +28,21 @@ def _score_pe(pe: float) -> float:
 
 
 def _score_peg(peg: float) -> float:
-    """Score PEG: 1.0 when PEG <= 0.5, 0.0 when PEG >= MAX_PEG_RATIO."""
+    """Score PEG: 1.0 when PEG <= 0, 0.0 when PEG >= MAX_PEG_RATIO."""
     if peg <= 0:
-        return 0.0
-    if peg <= 0.5:
         return 1.0
     if peg >= MAX_PEG_RATIO:
         return 0.0
-    return (MAX_PEG_RATIO - peg) / (MAX_PEG_RATIO - 0.5)
+    return (MAX_PEG_RATIO - peg) / MAX_PEG_RATIO
 
 
 def _score_roe(roe: float) -> float:
-    """Score ROE: 0.0 when ROE <= MIN_ROE, 1.0 when ROE >= 30."""
-    if roe <= MIN_ROE:
+    """Score ROE: 1.0 when ROE >= 30%, 0.0 when ROE <= 0%."""
+    if roe <= 0:
         return 0.0
     if roe >= 30:
         return 1.0
-    return (roe - MIN_ROE) / (30.0 - MIN_ROE)
+    return roe / 30.0
 
 
 def _score_debt(debt_to_equity: float) -> float:
@@ -82,11 +79,17 @@ def score_stock(record: dict) -> dict:
     return out
 
 
-def rank_stocks(records: list) -> list:
-    """Score every record and return them sorted by composite score (desc)."""
+def rank_stocks(records: list, top_n: int = 30) -> list:
+    """Score every record and return the top-N sorted by composite score (desc).
+
+    By default only the top 30 stocks are returned (the initial Islamic
+    screening scope). Pass top_n=100 to expand the result to the full
+    KSE 100 universe.
+    """
     scored = [score_stock(r) for r in records]
     scored.sort(key=lambda r: r["composite_score"], reverse=True)
     for i, r in enumerate(scored, 1):
         r["rank"] = i
-    logger.info("Ranked %d stocks.", len(scored))
-    return scored
+    result = scored[:top_n]
+    logger.info("Ranked %d stocks (showing top %d).", len(scored), len(result))
+    return result
