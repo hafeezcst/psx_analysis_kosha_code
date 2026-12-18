@@ -1,4 +1,4 @@
-# KSE 100 Top-5 Recommendation Report
+# KSE 100 Top-25 Recommendation Report
 
 Universe: 30 stocks (KSE 100 Index, sectorid=-1) | Scope: top 30 Islamic stocks (expandable to top 100) | Data source: offline_sample
 
