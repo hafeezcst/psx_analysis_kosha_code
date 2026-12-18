@@ -9,6 +9,10 @@ SCSTRADE_URL = (
     "https://www.scstrade.com/MarketStatistics/"
     "MS_MarketValuations.aspx?sectorid=-1&name=KSE%20100%20Index"
 )
+SCSTRADE_SHARIAH_URL = (
+    "https://www.scstrade.com/MarketStatistics/"
+    "MS_MarketValuations.aspx?sectorid=-112&name=Shariah%20Compliant%20Stocks"
+)
 SCSTRADE_HEADERS = {
     "User-Agent": (
         "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
@@ -50,6 +54,13 @@ KMI30_TICKERS = [
     "SYS",
     "TREET",
 ]
+
+# --- Shariah-compliant tickers (KMI 30 Index – PSX Islamic screening scope) ---
+# The KMI 30 Index comprises companies screened for compliance with Islamic
+# principles (no conventional interest-based debt, no involvement in prohibited
+# sectors).  This list mirrors KMI30_TICKERS and is the project's definition
+# of "shariah-compliant" for screening purposes.
+SHARIAH_COMPLIANT_TICKERS = list(KMI30_TICKERS)
 
 # --- Real KMI 30 snapshot (SCSTRade KMI 30 Index valuation table) ---
 # Fields per ticker: price, eps (EPS Annual), pe (P/E), roe (ROE %).

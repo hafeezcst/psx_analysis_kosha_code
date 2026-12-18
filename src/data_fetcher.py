@@ -25,6 +25,7 @@ from config.settings import (
     KMI30_TICKERS,
     KMI30_REAL_SNAPSHOT,
     SCSTRADE_URL,
+    SCSTRADE_SHARIAH_URL,
     SCSTRADE_HEADERS,
 )
 
@@ -267,6 +268,57 @@ def _fetch_kse100_snapshot() -> list:
     if not records:
         raise ValueError("no ticker rows parsed from the SCSTRade table")
     return records
+
+
+def fetch_shariah_compliant_tickers() -> list:
+    """Fetch the list of shariah-compliant tickers from the SCSTRade page.
+
+    Tries the live SCSTRade shariah-compliant stocks page (sectorid=-112).
+    Falls back to the hardcoded SHARIAH_COMPLIANT_TICKERS list if the network
+    is unavailable.
+    """
+    from config.settings import SHARIAH_COMPLIANT_TICKERS
+
+    if requests is None:
+        logger.info("requests not available; using hardcoded shariah list.")
+        return list(SHARIAH_COMPLIANT_TICKERS)
+
+    try:
+        resp = requests.get(
+            SCSTRADE_SHARIAH_URL, headers=SCSTRADE_HEADERS, timeout=API_TIMEOUT
+        )
+        resp.raise_for_status()
+
+        parser = _TableParser()
+        parser.feed(resp.text)
+        if not parser.rows:
+            logger.warning("No table found on the SCSTRade shariah page.")
+            return list(SHARIAH_COMPLIANT_TICKERS)
+
+        header = [c.lower() for c in parser.rows[0]]
+        col_ticker = _find_col(header, "symbol", "ticker", "code")
+        if col_ticker is None:
+            logger.warning("Could not identify the symbol column on the shariah page.")
+            return list(SHARIAH_COMPLIANT_TICKERS)
+
+        tickers = []
+        for row in parser.rows[1:]:
+            if col_ticker >= len(row):
+                continue
+            ticker = re.sub(r"[^A-Za-z0-9]", "", row[col_ticker]).upper()
+            if ticker:
+                tickers.append(ticker)
+
+        if not tickers:
+            logger.warning("No ticker rows parsed from the shariah page.")
+            return list(SHARIAH_COMPLIANT_TICKERS)
+
+        logger.info("Fetched %d shariah-compliant tickers from SCSTRade.", len(tickers))
+        return tickers
+
+    except Exception as exc:
+        logger.warning("Failed to fetch shariah list from SCSTRade (%s). Using hardcoded list.", exc)
+        return list(SHARIAH_COMPLIANT_TICKERS)
 
 
 def _fetch_live(ticker: str) -> dict:

@@ -7,8 +7,8 @@ import os
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
-from config.settings import KSE100_TICKERS, TOP_N, OUTPUT_DIR
-from src.data_fetcher import fetch_all
+from config.settings import KSE100_TICKERS, TOP_N, OUTPUT_DIR, SHARIAH_COMPLIANT_TICKERS
+from src.data_fetcher import fetch_all, fetch_shariah_compliant_tickers
 from src.analysis import rank_stocks
 from src.report import write_reports
 
@@ -41,7 +41,19 @@ def main(argv=None):
         action="store_true",
         help="Enable debug logging.",
     )
+    parser.add_argument(
+        "--list-shariah",
+        action="store_true",
+        help="List all shariah-compliant tickers and exit.",
+    )
     args = parser.parse_args(argv)
+
+    if args.list_shariah:
+        tickers = fetch_shariah_compliant_tickers()
+        print(f"Shariah-compliant tickers ({len(tickers)}):")
+        for t in tickers:
+            print(f"  {t}")
+        return 0
 
     logging.basicConfig(
         level=logging.DEBUG if args.verbose else logging.INFO,
