@@ -7,7 +7,7 @@ import os
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
-from config.settings import KMI30_TICKERS, TOP_N, OUTPUT_DIR
+from config.settings import KSE100_TICKERS, TOP_N, OUTPUT_DIR
 from src.data_fetcher import fetch_all
 from src.analysis import rank_stocks
 from src.report import write_reports
@@ -17,13 +17,13 @@ logger = logging.getLogger("psx_analysis")
 
 def main(argv=None):
     parser = argparse.ArgumentParser(
-        description="KMI30 fundamental screening pipeline."
+        description="KSE 100 fundamental screening pipeline."
     )
     parser.add_argument(
         "--tickers",
         nargs="+",
         default=None,
-        help="Override the default KMI30 ticker list.",
+        help="Override the default KSE 100 ticker list.",
     )
     parser.add_argument(
         "--top",
@@ -48,7 +48,7 @@ def main(argv=None):
         format="%(levelname)s %(name)s: %(message)s",
     )
 
-    tickers = args.tickers or KMI30_TICKERS
+    tickers = args.tickers or KSE100_TICKERS
     logger.info("Fetching data for %d tickers…", len(tickers))
     records = fetch_all(tickers)
 

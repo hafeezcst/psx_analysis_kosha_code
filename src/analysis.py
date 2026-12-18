@@ -76,11 +76,17 @@ def score_stock(record: dict) -> dict:
     return out
 
 
-def rank_stocks(records: list) -> list:
-    """Score every record and return them sorted by composite score (desc)."""
+def rank_stocks(records: list, top_n: int = 30) -> list:
+    """Score every record and return the top-N sorted by composite score (desc).
+
+    By default only the top 30 stocks are returned (the initial Islamic
+    screening scope). Pass top_n=100 to expand the result to the full
+    KSE 100 universe.
+    """
     scored = [score_stock(r) for r in records]
     scored.sort(key=lambda r: r["composite_score"], reverse=True)
     for i, r in enumerate(scored, 1):
         r["rank"] = i
-    logger.info("Ranked %d stocks.", len(scored))
-    return scored
+    result = scored[:top_n]
+    logger.info("Ranked %d stocks (showing top %d).", len(scored), len(result))
+    return result
