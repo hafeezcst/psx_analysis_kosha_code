@@ -114,6 +114,7 @@ MAX_PE_RATIO = 30.0        # penalise PE above this
 MAX_PEG_RATIO = 2.0        # penalise PEG above this
 MIN_ROE = 10.0             # percent; below this is penalised
 MAX_DEBT_TO_EQUITY = 1.5   # penalise above this
+MIN_EXPECTED_RETURN = 20.0  # percent; minimum expected return for filtering
 
 # --- Scoring weights (must sum to 1.0) ---
 WEIGHTS = {
