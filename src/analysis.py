@@ -11,6 +11,7 @@ from config.settings import (
     MAX_PEG_RATIO,
     MIN_ROE,
     MAX_DEBT_TO_EQUITY,
+    MIN_RETURN_PCT,
     WEIGHTS,
 )
 
@@ -53,6 +54,15 @@ def _score_debt(debt_to_equity: float) -> float:
     return (MAX_DEBT_TO_EQUITY - debt_to_equity) / (MAX_DEBT_TO_EQUITY - 0.2)
 
 
+def _score_return(expected_return_pct: float) -> float:
+    """Score expected return: 1.0 when >= 2*MIN_RETURN_PCT, 0.0 when <= 0%."""
+    if expected_return_pct <= 0:
+        return 0.0
+    if expected_return_pct >= 2 * MIN_RETURN_PCT:
+        return 1.0
+    return expected_return_pct / (2 * MIN_RETURN_PCT)
+
+
 def score_stock(record: dict) -> dict:
     """Return the record augmented with per-metric scores and a composite score."""
     s_pe = _score_pe(record["pe"])
@@ -60,11 +70,18 @@ def score_stock(record: dict) -> dict:
     s_roe = _score_roe(record["roe_pct"])
     s_debt = _score_debt(record["debt_to_equity"])
 
+    # Expected annual return: earnings yield (1/PE) + dividend yield
+    earnings_yield = (1.0 / record["pe"] * 100.0) if record["pe"] > 0 else 0.0
+    dividend_yield = record.get("dividend_yield_pct", 0.0)
+    expected_return_pct = round(earnings_yield + dividend_yield, 2)
+    s_return = _score_return(expected_return_pct)
+
     composite = (
         WEIGHTS["pe"] * s_pe
         + WEIGHTS["peg"] * s_peg
         + WEIGHTS["roe"] * s_roe
         + WEIGHTS["debt"] * s_debt
+        + WEIGHTS["return"] * s_return
     )
 
     out = dict(record)
@@ -72,19 +89,27 @@ def score_stock(record: dict) -> dict:
     out["score_peg"] = round(s_peg, 4)
     out["score_roe"] = round(s_roe, 4)
     out["score_debt"] = round(s_debt, 4)
+    out["score_return"] = round(s_return, 4)
+    out["expected_return_pct"] = expected_return_pct
     out["composite_score"] = round(composite, 4)
     return out
 
 
-def rank_stocks(records: list, top_n: int = 30) -> list:
+def rank_stocks(records: list, top_n: int = 30, min_return: float = None) -> list:
     """Score every record and return the top-N sorted by composite score (desc).
 
     By default only the top 30 stocks are returned (the initial Islamic
     screening scope). Pass top_n=100 to expand the result to the full
-    KSE 100 universe.
+    KSE 100 universe. Stocks with expected return below min_return are
+    filtered out before ranking.
     """
     scored = [score_stock(r) for r in records]
     scored.sort(key=lambda r: r["composite_score"], reverse=True)
+    
+    # Filter stocks that don't meet minimum return threshold
+    if min_return is not None:
+        scored = [r for r in scored if r.get("expected_return_pct", 0) >= min_return]
+    
     for i, r in enumerate(scored, 1):
         r["rank"] = i
     result = scored[:top_n]

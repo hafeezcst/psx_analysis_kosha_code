@@ -41,6 +41,7 @@ def _offline_fundamentals(ticker: str) -> dict:
     peg = round(pe / growth, 2) if growth > 0 else 99.0
     roe = round(rng.uniform(2, 35), 1)
     debt_to_equity = round(rng.uniform(0.1, 2.5), 2)
+    dividend_yield_pct = round(rng.uniform(0.0, 15.0), 2)
     market_cap = round(rng.uniform(500, 50000), 1)  # in millions TRY
     return {
         "ticker": ticker,
@@ -51,6 +52,7 @@ def _offline_fundamentals(ticker: str) -> dict:
         "peg": peg,
         "roe_pct": roe,
         "debt_to_equity": debt_to_equity,
+        "dividend_yield_pct": dividend_yield_pct,
         "market_cap_m": market_cap,
         "source": "offline_sample",
     }
@@ -130,6 +132,7 @@ def _fetch_real_snapshot() -> list:
             "peg": 99.0,
             "roe_pct": row["roe"],
             "debt_to_equity": 0.0,
+            "dividend_yield_pct": 0.0,
             "market_cap_m": 0.0,
             "source": "real_snapshot",
         })
@@ -178,6 +181,7 @@ def _fetch_scstrade_snapshot() -> list:
     col_eps = _find_col(header, "eps annual")
     col_pe = _find_col(header, "p/e", "pe", "f/k")
     col_roe = _find_col(header, "roe")
+    col_div_yield = _find_col(header, "dividend yield", "div yield", "yield")
     if col_ticker is None:
         raise ValueError("could not identify the symbol column in the SCSTRade table")
 
@@ -193,6 +197,7 @@ def _fetch_scstrade_snapshot() -> list:
         eps = _cell_val(row, col_eps)
         pe = _cell_val(row, col_pe)
         roe = _cell_val(row, col_roe)
+        div_yield = _cell_val(row, col_div_yield)
 
         records.append({
             "ticker": ticker,
@@ -203,6 +208,7 @@ def _fetch_scstrade_snapshot() -> list:
             "peg": 99.0,
             "roe_pct": roe if roe is not None else 0.0,
             "debt_to_equity": 0.0,
+            "dividend_yield_pct": div_yield if div_yield is not None else 0.0,
             "market_cap_m": 0.0,
             "source": "scstrade",
         })
@@ -236,6 +242,7 @@ def _fetch_kse100_snapshot() -> list:
     col_eps = _find_col(header, "eps annual")
     col_pe = _find_col(header, "p/e", "pe", "f/k")
     col_roe = _find_col(header, "roe")
+    col_div_yield = _find_col(header, "dividend yield", "div yield", "yield")
     if col_ticker is None:
         raise ValueError("could not identify the symbol column in the SCSTRade table")
 
@@ -251,6 +258,7 @@ def _fetch_kse100_snapshot() -> list:
         eps = _cell_val(row, col_eps)
         pe = _cell_val(row, col_pe)
         roe = _cell_val(row, col_roe)
+        div_yield = _cell_val(row, col_div_yield)
 
         records.append({
             "ticker": ticker,
@@ -261,6 +269,7 @@ def _fetch_kse100_snapshot() -> list:
             "peg": 99.0,
             "roe_pct": roe if roe is not None else 0.0,
             "debt_to_equity": 0.0,
+            "dividend_yield_pct": div_yield if div_yield is not None else 0.0,
             "market_cap_m": 0.0,
             "source": "scstrade",
         })
@@ -284,6 +293,7 @@ def _fetch_live(ticker: str) -> dict:
         "peg": data.get("peg", 99.0),
         "roe_pct": data.get("roe_pct", 0.0),
         "debt_to_equity": data.get("debt_to_equity", 0.0),
+        "dividend_yield_pct": data.get("dividend_yield_pct", 0.0),
         "market_cap_m": data.get("market_cap_m", 0.0),
         "source": "live_api",
     }

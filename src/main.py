@@ -7,7 +7,7 @@ import os
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
-from config.settings import KSE100_TICKERS, TOP_N, OUTPUT_DIR
+from config.settings import KSE100_TICKERS, TOP_N, OUTPUT_DIR, MIN_RETURN_PCT
 from src.data_fetcher import fetch_all
 from src.analysis import rank_stocks
 from src.report import write_reports
@@ -32,6 +32,12 @@ def main(argv=None):
         help=f"Number of top stocks to report (default {TOP_N}).",
     )
     parser.add_argument(
+        "--min-return",
+        type=float,
+        default=MIN_RETURN_PCT,
+        help=f"Minimum expected annual return (%) to qualify (default {MIN_RETURN_PCT}).",
+    )
+    parser.add_argument(
         "--output-dir",
         default=OUTPUT_DIR,
         help=f"Directory for report files (default {OUTPUT_DIR}).",
@@ -53,7 +59,7 @@ def main(argv=None):
     records = fetch_all(tickers)
 
     logger.info("Analysing and ranking…")
-    ranked = rank_stocks(records)
+    ranked = rank_stocks(records, top_n=args.top, min_return=args.min_return)
 
     logger.info("Writing top-%d reports…", args.top)
     paths = write_reports(ranked, output_dir=args.output_dir, top_n=args.top)

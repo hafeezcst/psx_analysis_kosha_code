@@ -109,18 +109,24 @@ KSE100_TICKERS = KMI30_TICKERS + [
     "ESIC", "ETIC", "EUIC", "EVIC", "EWIC", "EXIC", "EYIC", "EZIC",
 ]
 
+# --- KMI 100 constituent tickers (PSX KMI 100 Index) ---
+# KMI30 constituents plus 70 additional PSX stocks (same as KSE100 for now).
+KMI100_TICKERS = KSE100_TICKERS
+
 # --- Analysis thresholds ---
 MAX_PE_RATIO = 30.0        # penalise PE above this
 MAX_PEG_RATIO = 2.0        # penalise PEG above this
 MIN_ROE = 10.0             # percent; below this is penalised
 MAX_DEBT_TO_EQUITY = 1.5   # penalise above this
+MIN_RETURN_PCT = 20.0       # minimum expected annual return (%) to qualify
 
 # --- Scoring weights (must sum to 1.0) ---
 WEIGHTS = {
-    "pe": 0.25,
-    "peg": 0.25,
-    "roe": 0.30,
-    "debt": 0.20,
+    "pe": 0.20,
+    "peg": 0.20,
+    "roe": 0.25,
+    "debt": 0.15,
+    "return": 0.20,
 }
 
 # --- Output ---
