@@ -1,4 +1,4 @@
-"""Compute financial ratios, composite scores, and rank KMI30 stocks."""
+"""Compute composite scores and rank PSX stocks."""
 
 import logging
 
@@ -56,53 +56,63 @@ def _score_debt(debt_to_equity: float) -> float:
     return (MAX_DEBT_TO_EQUITY - debt_to_equity) / (MAX_DEBT_TO_EQUITY - 0.2)
 
 
+MIN_MEASURES = 2   # a score from fewer measures than this says too little to rank a stock
+
+
 def score_stock(record: dict) -> dict:
-    """Return the record augmented with per-metric scores and a composite score."""
-    s_pe = _score_pe(record["pe"])
-    s_peg = _score_peg(record["peg"])
-    s_roe = _score_roe(record["roe_pct"])
-    s_debt = _score_debt(record["debt_to_equity"])
+    """Return the record with a score per measure and a composite score.
 
-    composite = (
-        WEIGHTS["pe"] * s_pe
-        + WEIGHTS["peg"] * s_peg
-        + WEIGHTS["roe"] * s_roe
-        + WEIGHTS["debt"] * s_debt
-    )
+    A measure without a figure gets no score (None) and is left out: the
+    composite is the weighted average of the measures that have one. A company
+    making a loss has no meaningful P/E, so there P/E counts as 0. The composite
+    is None when fewer than MIN_MEASURES have a figure.
+    """
+    loss = record.get("eps") is not None and record["eps"] <= 0
 
-    # Expected return based on earnings growth rate
-    expected_return = record.get("growth_pct", 0.0)
+    def part(scorer, value):
+        return None if value is None else scorer(value)
+
+    scores = {
+        "pe": 0.0 if loss else part(_score_pe, record["pe"]),
+        "peg": part(_score_peg, record["peg"]),
+        "roe": part(_score_roe, record["roe_pct"]),
+        "debt": part(_score_debt, record["debt_to_equity"]),
+    }
+    known = {k: v for k, v in scores.items() if v is not None}
 
     out = dict(record)
-    out["score_pe"] = round(s_pe, 4)
-    out["score_peg"] = round(s_peg, 4)
-    out["score_roe"] = round(s_roe, 4)
-    out["score_debt"] = round(s_debt, 4)
-    out["composite_score"] = round(composite, 4)
-    out["expected_return"] = round(expected_return, 2)
+    for k, v in scores.items():
+        out["score_" + k] = None if v is None else round(v, 4)
+    out["measures"] = len(known)
+    # Expected return based on earnings growth rate; None when the source has no growth figure
+    growth = record.get("growth_pct")
+    out["expected_return"] = None if growth is None else round(growth, 2)
+    out["composite_score"] = None
+    if len(known) >= MIN_MEASURES:
+        total = sum(WEIGHTS[k] * v for k, v in known.items())
+        out["composite_score"] = round(total / sum(WEIGHTS[k] for k in known), 4)
     return out
 
 
-def rank_stocks(records: list, top_n: int = 30, min_return: float = None) -> list:
-    """Score every record and return the top-N sorted by composite score (desc).
+def rank_stocks(records: list, top_n: int = None, min_return: float = None) -> list:
+    """Score every record and return them best first; top_n keeps only the first ones.
 
-    By default only the top 30 stocks are returned (the initial Islamic
-    screening scope). Pass top_n=100 to expand the result to the full
-    KSE 100 universe.
-
-    If min_return is provided, only stocks with expected_return >= min_return
-    are included in the ranking.
+    Stocks with too few figures for a score are left out. With min_return, so are
+    stocks whose expected return is lower or not known.
     """
     scored = [score_stock(r) for r in records]
-
-    # Filter by minimum expected return if specified
+    ranked = [r for r in scored if r["composite_score"] is not None]
+    skipped = [r["ticker"] for r in scored if r["composite_score"] is None]
+    if skipped:
+        logger.warning("Too few figures to rank: %s.", ", ".join(skipped))
     if min_return is not None:
-        scored = [r for r in scored if r["expected_return"] >= min_return]
-        logger.info("Filtered %d stocks with expected return >= %.1f%%", len(scored), min_return)
-
-    scored.sort(key=lambda r: r["composite_score"], reverse=True)
-    for i, r in enumerate(scored, 1):
+        unknown = sum(r["expected_return"] is None for r in ranked)
+        ranked = [r for r in ranked if r["expected_return"] is not None and r["expected_return"] >= min_return]
+        logger.info("%d stocks have an expected return >= %.1f%%.", len(ranked), min_return)
+        if unknown:
+            logger.warning("%d stocks have no growth figure, so --min-return leaves them out.", unknown)
+    ranked.sort(key=lambda r: r["composite_score"], reverse=True)
+    for i, r in enumerate(ranked, 1):
         r["rank"] = i
-    result = scored[:top_n]
-    logger.info("Ranked %d stocks (showing top %d).", len(scored), len(result))
-    return result
+    logger.info("Ranked %d stocks.", len(ranked))
+    return ranked[:top_n]

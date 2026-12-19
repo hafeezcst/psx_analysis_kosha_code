@@ -7,10 +7,10 @@ import os
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
-from config.settings import KSE100_TICKERS, TOP_N, OUTPUT_DIR, MIN_EXPECTED_RETURN
+from config.settings import KSE100_TICKERS, TOP_N, OUTPUT_DIR
 from src.data_fetcher import fetch_all
 from src.analysis import rank_stocks
-from src.report import write_reports
+from src.report import generate_markdown, write_reports
 
 logger = logging.getLogger("psx_analysis")
 
@@ -35,7 +35,7 @@ def main(argv=None):
         "--min-return",
         type=float,
         default=None,
-        help=f"Minimum expected return percentage (default: no filter).",
+        help="Minimum expected return percentage (default: no filter).",
     )
     parser.add_argument(
         "--output-dir",
@@ -54,7 +54,10 @@ def main(argv=None):
         format="%(levelname)s %(name)s: %(message)s",
     )
 
-    tickers = args.tickers or KSE100_TICKERS
+    if args.top < 1:
+        parser.error("--top must be 1 or more")
+
+    tickers = list(dict.fromkeys(t.upper() for t in args.tickers or KSE100_TICKERS))
     logger.info("Fetching data for %d tickers…", len(tickers))
     records = fetch_all(tickers)
 
@@ -62,13 +65,15 @@ def main(argv=None):
     ranked = rank_stocks(records, min_return=args.min_return)
 
     logger.info("Writing top-%d reports…", args.top)
-    paths = write_reports(ranked, output_dir=args.output_dir, top_n=args.top)
+    paths = write_reports(ranked, output_dir=args.output_dir, top_n=args.top, asked=len(tickers))
 
     # Print the markdown report to stdout for immediate visibility
-    from src.report import generate_markdown
     print()
-    print(generate_markdown(ranked, args.top))
+    print(generate_markdown(ranked, args.top, len(tickers)))
     print(f"\nReports saved to: {paths['markdown']}, {paths['html']}")
+    if not ranked:
+        logger.error("No stock could be ranked.")
+        return 1
     return 0
 
 
