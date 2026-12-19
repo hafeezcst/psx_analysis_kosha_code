@@ -7,7 +7,7 @@ import os
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
-from config.settings import KSE100_TICKERS, TOP_N, OUTPUT_DIR
+from config.settings import KSE100_TICKERS, SHARIAH_COMPLIANT_TICKERS, TOP_N, OUTPUT_DIR
 from src.data_fetcher import fetch_all
 from src.analysis import rank_stocks
 from src.report import write_reports
@@ -18,6 +18,15 @@ logger = logging.getLogger("psx_analysis")
 def main(argv=None):
     parser = argparse.ArgumentParser(
         description="KSE 100 fundamental screening pipeline."
+    )
+    parser.add_argument(
+        "--universe",
+        choices=("kse100", "shariah"),
+        default="kse100",
+        help=(
+            "Ticker universe: 'kse100' (default) or 'shariah' for the SCSTRade "
+            "Shariah Compliant Stocks page (sectorid=-112)."
+        ),
     )
     parser.add_argument(
         "--tickers",
@@ -48,20 +57,27 @@ def main(argv=None):
         format="%(levelname)s %(name)s: %(message)s",
     )
 
-    tickers = args.tickers or KSE100_TICKERS
+    if args.universe == "shariah":
+        tickers = SHARIAH_COMPLIANT_TICKERS
+        universe_label = "Shariah Compliant Stocks (sectorid=-112)"
+    else:
+        tickers = args.tickers or KSE100_TICKERS
+        universe_label = "KSE 100 Index (sectorid=-1)"
     logger.info("Fetching data for %d tickers…", len(tickers))
-    records = fetch_all(tickers)
+    records = fetch_all(tickers, universe=args.universe)
 
     logger.info("Analysing and ranking…")
     ranked = rank_stocks(records)
 
     logger.info("Writing top-%d reports…", args.top)
-    paths = write_reports(ranked, output_dir=args.output_dir, top_n=args.top)
+    paths = write_reports(
+        ranked, output_dir=args.output_dir, top_n=args.top, universe=universe_label
+    )
 
     # Print the markdown report to stdout for immediate visibility
     from src.report import generate_markdown
     print()
-    print(generate_markdown(ranked, args.top))
+    print(generate_markdown(ranked, args.top, universe=universe_label))
     print(f"\nReports saved to: {paths['markdown']}, {paths['html']}")
     return 0
 

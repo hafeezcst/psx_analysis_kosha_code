@@ -26,6 +26,9 @@ from config.settings import (
     KMI30_REAL_SNAPSHOT,
     SCSTRADE_URL,
     SCSTRADE_HEADERS,
+    SHARIAH_COMPLIANT_URL,
+    SHARIAH_COMPLIANT_TICKERS,
+    SHARIAH_COMPLIANT_REAL_SNAPSHOT,
 )
 
 logger = logging.getLogger(__name__)
@@ -269,6 +272,105 @@ def _fetch_kse100_snapshot() -> list:
     return records
 
 
+def _fetch_shariah_snapshot() -> list:
+    """Parse the SCSTRade Shariah Compliant Stocks valuation table.
+
+    Same page layout as the KSE 100 table (Symbol, Name, Price, EPS Annual,
+    EPS Latest, P/E, Exp P/E, Price to BV, ROE, ROA, Dividend Yield,
+    Avg 52 Weeks Vol), so PEG and D/E stay neutral (99.0 / 0.0).
+    """
+    resp = requests.get(
+        SHARIAH_COMPLIANT_URL, headers=SCSTRADE_HEADERS, timeout=API_TIMEOUT
+    )
+    resp.raise_for_status()
+
+    parser = _TableParser()
+    parser.feed(resp.text)
+    if not parser.rows:
+        raise ValueError("no table found on the Shariah Compliant Stocks page")
+
+    header = [c.lower() for c in parser.rows[0]]
+
+    col_ticker = _find_col(header, "symbol", "ticker", "code", "hisse")
+    col_price = _find_col(header, "price")
+    col_eps = _find_col(header, "eps annual")
+    col_pe = _find_col(header, "p/e", "pe", "f/k")
+    col_roe = _find_col(header, "roe")
+    if col_ticker is None:
+        raise ValueError("could not identify the symbol column in the Shariah table")
+
+    records = []
+    for row in parser.rows[1:]:
+        if col_ticker >= len(row):
+            continue
+        ticker = re.sub(r"[^A-Za-z0-9]", "", row[col_ticker]).upper()
+        if not ticker:
+            continue
+
+        price = _cell_val(row, col_price)
+        eps = _cell_val(row, col_eps)
+        pe = _cell_val(row, col_pe)
+        roe = _cell_val(row, col_roe)
+
+        records.append({
+            "ticker": ticker,
+            "price": price if price is not None else 0.0,
+            "eps": eps if eps is not None else 0.0,
+            "pe": pe if pe is not None else 99.0,
+            "growth_pct": 0.0,
+            "peg": 99.0,
+            "roe_pct": roe if roe is not None else 0.0,
+            "debt_to_equity": 0.0,
+            "market_cap_m": 0.0,
+            "source": "scstrade_shariah",
+        })
+    if not records:
+        raise ValueError("no ticker rows parsed from the Shariah table")
+    return records
+
+
+def _shariah_offline_snapshot() -> list:
+    """Build records from the offline Shariah Compliant snapshot."""
+    records = []
+    for ticker in SHARIAH_COMPLIANT_TICKERS:
+        row = SHARIAH_COMPLIANT_REAL_SNAPSHOT.get(ticker)
+        if row is None:
+            continue
+        records.append({
+            "ticker": ticker,
+            "price": row["price"],
+            "eps": row["eps"],
+            "pe": row["pe"] if row["pe"] else 99.0,
+            "growth_pct": 0.0,
+            "peg": 99.0,
+            "roe_pct": row["roe"],
+            "debt_to_equity": 0.0,
+            "market_cap_m": 0.0,
+            "source": "offline_snapshot",
+        })
+    if not records:
+        raise ValueError("no tickers found in the offline Shariah snapshot")
+    return records
+
+
+def fetch_shariah_compliant() -> list:
+    """Return fundamental records for the Shariah Compliant Stocks universe.
+
+    Tries the live SCSTRade sectorid=-112 page first, then the offline
+    snapshot, and finally deterministic offline sample data.
+    """
+    if requests is not None:
+        try:
+            return _fetch_shariah_snapshot()
+        except Exception as exc:
+            logger.warning("Shariah Compliant page fetch failed (%s).", exc)
+    try:
+        return _shariah_offline_snapshot()
+    except Exception as exc:
+        logger.warning("Offline Shariah snapshot failed (%s).", exc)
+    return [_offline_fundamentals(t) for t in SHARIAH_COMPLIANT_TICKERS]
+
+
 def _fetch_live(ticker: str) -> dict:
     """Fetch a single ticker's fundamentals from the live API."""
     url = f"{API_BASE_URL}/stocks/{ticker}/fundamentals"
@@ -289,13 +391,19 @@ def _fetch_live(ticker: str) -> dict:
     }
 
 
-def fetch_all(tickers=None) -> list:
+def fetch_all(tickers=None, universe: str = "kse100") -> list:
     """Return a list of fundamental dicts for every ticker.
 
     Tries the live API for each ticker; on any failure (no network, missing
     dependency, bad response) falls back to the SCSTRade valuation page, and
     finally to deterministic offline sample data.
+
+    universe="shariah" restricts the run to the SCSTRade Shariah Compliant
+    Stocks page (sectorid=-112).
     """
+    if universe == "shariah":
+        return fetch_shariah_compliant()
+
     if tickers is None:
         tickers = KMI30_TICKERS
 

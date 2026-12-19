@@ -27,16 +27,18 @@ def _rationale(stock: dict) -> str:
     return ", ".join(parts)
 
 
-def generate_markdown(ranked: list, top_n: int = None) -> str:
+def generate_markdown(ranked: list, top_n: int = None, universe: str = None) -> str:
     """Return a Markdown report of the top-N stocks."""
     if top_n is None:
         top_n = TOP_N
+    if universe is None:
+        universe = "KSE 100 Index (sectorid=-1)"
     top = ranked[:top_n]
 
     lines = [
-        "# KSE 100 Top-5 Recommendation Report",
+        f"# {universe} Top-{top_n} Recommendation Report",
         "",
-        f"Universe: {len(ranked)} stocks (KSE 100 Index, sectorid=-1) | "
+        f"Universe: {len(ranked)} stocks ({universe}) | "
         f"Scope: top 30 Islamic stocks (expandable to top 100) | "
         f"Data source: {top[0]['source'] if top else 'n/a'}",
         "",
@@ -58,10 +60,12 @@ def generate_markdown(ranked: list, top_n: int = None) -> str:
     return "\n".join(lines)
 
 
-def generate_html(ranked: list, top_n: int = None) -> str:
+def generate_html(ranked: list, top_n: int = None, universe: str = None) -> str:
     """Return an HTML report of the top-N stocks."""
     if top_n is None:
         top_n = TOP_N
+    if universe is None:
+        universe = "KSE 100 Index (sectorid=-1)"
     top = ranked[:top_n]
 
     rows = ""
@@ -75,7 +79,7 @@ def generate_html(ranked: list, top_n: int = None) -> str:
 
     return f"""<!DOCTYPE html>
 <html lang="en">
-<head><meta charset="utf-8"><title>KSE 100 Top-{top_n} Report</title>
+<head><meta charset="utf-8"><title>{universe} Top-{top_n} Report</title>
 <style>
 body{{font-family:system-ui,sans-serif;margin:2rem;}}
 table{{border-collapse:collapse;width:100%;}}
@@ -84,8 +88,8 @@ th{{background:#f4f4f4;}}
 tr:nth-child(even){{background:#fafafa;}}
 </style></head>
 <body>
-<h1>KSE 100 Top-{top_n} Recommendation Report</h1>
-<p>Universe: {len(ranked)} stocks (KSE 100 Index, sectorid=-1) &middot; Scope: top 30 Islamic stocks (expandable to top 100) &middot; Data source: {top[0]['source'] if top else 'n/a'}</p>
+<h1>{universe} Top-{top_n} Recommendation Report</h1>
+<p>Universe: {len(ranked)} stocks ({universe}) &middot; Scope: top 30 Islamic stocks (expandable to top 100) &middot; Data source: {top[0]['source'] if top else 'n/a'}</p>
 <table>
 <thead><tr><th>Rank</th><th>Ticker</th><th>Price</th><th>PE</th><th>PEG</th><th>ROE %</th><th>D/E</th><th>Score</th><th>Rationale</th></tr></thead>
 <tbody>
@@ -96,7 +100,7 @@ tr:nth-child(even){{background:#fafafa;}}
 """
 
 
-def write_reports(ranked: list, output_dir: str = None, top_n: int = None) -> dict:
+def write_reports(ranked: list, output_dir: str = None, top_n: int = None, universe: str = None) -> dict:
     """Write Markdown and HTML reports to disk; return their paths."""
     if output_dir is None:
         output_dir = OUTPUT_DIR
@@ -106,9 +110,9 @@ def write_reports(ranked: list, output_dir: str = None, top_n: int = None) -> di
     html_path = os.path.join(output_dir, "report.html")
 
     with open(md_path, "w", encoding="utf-8") as f:
-        f.write(generate_markdown(ranked, top_n))
+        f.write(generate_markdown(ranked, top_n, universe=universe))
     with open(html_path, "w", encoding="utf-8") as f:
-        f.write(generate_html(ranked, top_n))
+        f.write(generate_html(ranked, top_n, universe=universe))
 
     logger.info("Reports written: %s, %s", md_path, html_path)
     return {"markdown": md_path, "html": html_path}
