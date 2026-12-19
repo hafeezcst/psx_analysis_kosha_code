@@ -34,7 +34,7 @@ def generate_markdown(ranked: list, top_n: int = None) -> str:
     top = ranked[:top_n]
 
     lines = [
-        "# KSE 100 Top-5 Recommendation Report",
+        f"# KSE 100 Top-{top_n} Recommendation Report",
         "",
         f"Universe: {len(ranked)} stocks (KSE 100 Index, sectorid=-1) | "
         f"Scope: top 30 Islamic stocks (expandable to top 100) | "
