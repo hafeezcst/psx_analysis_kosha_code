@@ -1,34 +1,38 @@
-# KSE 100 Top-25 Recommendation Report
+# PSX Top-25 Screening Report
 
-Universe: 30 stocks (KSE 100 Index, sectorid=-1) | Scope: top 30 Islamic stocks (expandable to top 100) | Data source: offline_sample
+Ranked: 28 of 166 tickers | Data: saved snapshot (28)
 
-| Rank | Ticker | Price | PE | PEG | ROE % | D/E | Score | Rationale |
-|------|--------|-------|----|-----|-------|-----|-------|-----------|
-| 1 | **DOIC** | 35.96 | 5.62 | 0.15 | 31.8 | 0.46 | 0.9413 | low PE (5.62), attractive PEG (0.15), strong ROE (31.8%), conservative leverage (D/E 0.46) |
-| 2 | **CFIC** | 42.15 | 4.03 | 0.15 | 25.5 | 0.32 | 0.9178 | low PE (4.03), attractive PEG (0.15), strong ROE (25.5%), conservative leverage (D/E 0.32) |
-| 3 | **EDIC** | 58.88 | 7.25 | 0.24 | 27.3 | 0.46 | 0.903 | low PE (7.25), attractive PEG (0.24), strong ROE (27.3%), conservative leverage (D/E 0.46) |
-| 4 | **BBIC** | 39.27 | 4.66 | 0.27 | 32.9 | 0.86 | 0.8647 | low PE (4.66), attractive PEG (0.27), strong ROE (32.9%) |
-| 5 | **ESIC** | 78.08 | 13.51 | 0.4 | 30.4 | 0.93 | 0.7938 | low PE (13.51), attractive PEG (0.4), strong ROE (30.4%) |
-| 6 | **CDIC** | 50.41 | 4.24 | 0.15 | 13.3 | 0.45 | 0.7758 | low PE (4.24), attractive PEG (0.15), conservative leverage (D/E 0.45) |
-| 7 | **FFC** | 576.35 | 9.86 | 99.0 | 31.41 | 0.0 | 0.75 | low PE (9.86), strong ROE (31.41%), conservative leverage (D/E 0.0) |
-| 8 | **GAL** | 524.48 | 4.66 | 99.0 | 31.15 | 0.0 | 0.75 | low PE (4.66), strong ROE (31.15%), conservative leverage (D/E 0.0) |
-| 9 | **GHNI** | 1153.89 | 7.1 | 99.0 | 30.98 | 0.0 | 0.75 | low PE (7.1), strong ROE (30.98%), conservative leverage (D/E 0.0) |
-| 10 | **PRL** | 79.15 | 3.16 | 99.0 | 36.89 | 0.0 | 0.75 | low PE (3.16), strong ROE (36.89%), conservative leverage (D/E 0.0) |
-| 11 | **SAZEW** | 1359.22 | 3.48 | 99.0 | 54.87 | 0.0 | 0.75 | low PE (3.48), strong ROE (54.87%), conservative leverage (D/E 0.0) |
-| 12 | **SSGC** | 22.95 | 7.52 | 99.0 | 32.52 | 0.0 | 0.75 | low PE (7.52), strong ROE (32.52%), conservative leverage (D/E 0.0) |
-| 13 | **DYIC** | 54.36 | 5.66 | 0.14 | 19.3 | 1.07 | 0.7417 | low PE (5.66), attractive PEG (0.14) |
-| 14 | **MEBL** | 539.54 | 10.91 | 99.0 | 31.89 | 0.0 | 0.7386 | low PE (10.91), strong ROE (31.89%), conservative leverage (D/E 0.0) |
-| 15 | **BFIC** | 41.03 | 4.14 | 0.19 | 25.6 | 1.9 | 0.7323 | low PE (4.14), attractive PEG (0.19), strong ROE (25.6%) |
-| 16 | **EFERT** | 217.4 | 12.21 | 99.0 | 52.87 | 0.0 | 0.7224 | low PE (12.21), strong ROE (52.87%), conservative leverage (D/E 0.0) |
-| 17 | **MARI** | 693.8 | 9.57 | 99.0 | 27.0 | 0.0 | 0.72 | low PE (9.57), strong ROE (27.0%), conservative leverage (D/E 0.0) |
-| 18 | **BDIC** | 42.09 | 4.61 | 0.34 | 25.9 | 1.96 | 0.7165 | low PE (4.61), attractive PEG (0.34), strong ROE (25.9%) |
-| 19 | **DGIC** | 39.52 | 5.45 | 0.36 | 25.1 | 1.93 | 0.706 | low PE (5.45), attractive PEG (0.36), strong ROE (25.1%) |
-| 20 | **ANIC** | 29.61 | 4.22 | 0.31 | 23.7 | 2.13 | 0.6982 | low PE (4.22), attractive PEG (0.31), strong ROE (23.7%) |
-| 21 | **ABPCL** | 88.17 | 7.52 | 0.31 | 8.5 | 0.58 | 0.6878 | low PE (7.52), attractive PEG (0.31), conservative leverage (D/E 0.58) |
-| 22 | **EPIC** | 168.99 | 14.82 | 0.5 | 17.5 | 0.62 | 0.6876 | low PE (14.82), attractive PEG (0.5) |
-| 23 | **BEIC** | 128.47 | 11.03 | 0.52 | 6.3 | 0.18 | 0.6851 | low PE (11.03), attractive PEG (0.52), conservative leverage (D/E 0.18) |
-| 24 | **DVIC** | 20.35 | 3.92 | 0.23 | 17.4 | 1.25 | 0.6837 | low PE (3.92), attractive PEG (0.23) |
-| 25 | **AKHC** | 142.37 | 12.37 | 0.31 | 16.2 | 1.03 | 0.6659 | low PE (12.37), attractive PEG (0.31) |
+> **WARNING: NOT LIVE DATA for 28 of 28 stocks. Their prices and ratios come from a saved snapshot with no recorded date. Check current figures before using this list.**
+
+138 tickers are left out: no real data, too few figures to score, or filtered out.
+
+| Rank | Ticker | Price | PE | PEG | ROE % | D/E | Expected Return % | Score | Rationale |
+|------|--------|-------|----|-----|-------|-----|-------------------|-------|-----------|
+| 1 | **FFC** | 576.35 | 9.86 | n/a | 31.41 | n/a | n/a | 1.0 | low PE (9.86), strong ROE (31.41%); 2 of 4 measures |
+| 2 | **GAL** | 524.48 | 4.66 | n/a | 31.15 | n/a | n/a | 1.0 | low PE (4.66), strong ROE (31.15%); 2 of 4 measures |
+| 3 | **GHNI** | 1153.89 | 7.1 | n/a | 30.98 | n/a | n/a | 1.0 | low PE (7.1), strong ROE (30.98%); 2 of 4 measures |
+| 4 | **PRL** | 79.15 | 3.16 | n/a | 36.89 | n/a | n/a | 1.0 | low PE (3.16), strong ROE (36.89%); 2 of 4 measures |
+| 5 | **SAZEW** | 1359.22 | 3.48 | n/a | 54.87 | n/a | n/a | 1.0 | low PE (3.48), strong ROE (54.87%); 2 of 4 measures |
+| 6 | **SSGC** | 22.95 | 7.52 | n/a | 32.52 | n/a | n/a | 1.0 | low PE (7.52), strong ROE (32.52%); 2 of 4 measures |
+| 7 | **MEBL** | 539.54 | 10.91 | n/a | 31.89 | n/a | n/a | 0.9793 | low PE (10.91), strong ROE (31.89%); 2 of 4 measures |
+| 8 | **EFERT** | 217.4 | 12.21 | n/a | 52.87 | n/a | n/a | 0.9498 | low PE (12.21), strong ROE (52.87%); 2 of 4 measures |
+| 9 | **MARI** | 693.8 | 9.57 | n/a | 27.0 | n/a | n/a | 0.9455 | low PE (9.57), strong ROE (27.0%); 2 of 4 measures |
+| 10 | **SNGP** | 87.23 | 3.79 | n/a | 20.65 | n/a | n/a | 0.83 | low PE (3.79); 2 of 4 measures |
+| 11 | **AIRLINK** | 108.98 | 12.1 | n/a | 23.1 | n/a | n/a | 0.8268 | low PE (12.1), strong ROE (23.1%); 2 of 4 measures |
+| 12 | **HUBC** | 210.97 | 5.51 | n/a | 19.24 | n/a | n/a | 0.8044 | low PE (5.51); 2 of 4 measures |
+| 13 | **LUCK** | 418.93 | 6.89 | n/a | 18.79 | n/a | n/a | 0.7962 | low PE (6.89); 2 of 4 measures |
+| 14 | **ENGROH** | 302.58 | 6.55 | n/a | 18.36 | n/a | n/a | 0.7884 | low PE (6.55); 2 of 4 measures |
+| 15 | **FCCL** | 58.88 | 8.92 | n/a | 16.62 | n/a | n/a | 0.7567 | low PE (8.92); 2 of 4 measures |
+| 16 | **OGDC** | 290.69 | 5.16 | n/a | 15.95 | n/a | n/a | 0.7445 | low PE (5.16); 2 of 4 measures |
+| 17 | **PPL** | 207.13 | 6.12 | n/a | 13.04 | n/a | n/a | 0.6916 | low PE (6.12); 2 of 4 measures |
+| 18 | **ATRL** | 874.34 | 4.22 | n/a | 12.79 | n/a | n/a | 0.6871 | low PE (4.22); 2 of 4 measures |
+| 19 | **HCAR** | 195.18 | 8.62 | n/a | 12.71 | n/a | n/a | 0.6856 | low PE (8.62); 2 of 4 measures |
+| 20 | **MLCF** | 103.68 | 9.14 | n/a | 12.62 | n/a | n/a | 0.684 | low PE (9.14); 2 of 4 measures |
+| 21 | **NRL** | 436.42 | 5.66 | n/a | 10.92 | n/a | n/a | 0.6531 | low PE (5.66); 2 of 4 measures |
+| 22 | **DGKC** | 202.69 | 10.24 | n/a | 9.16 | n/a | n/a | 0.6156 | low PE (10.24); 2 of 4 measures |
+| 23 | **PSO** | 353.17 | 6.51 | n/a | 8.78 | n/a | n/a | 0.6142 | low PE (6.51); 2 of 4 measures |
+| 24 | **PAEL** | 32.04 | 7.7 | n/a | 7.78 | n/a | n/a | 0.596 | low PE (7.7); 2 of 4 measures |
+| 25 | **SYS** | 117.86 | 21.67 | n/a | 19.99 | n/a | n/a | 0.5528 | no standout measure; 2 of 4 measures |
 
 ---
-*Generated by psx_analysis. Scores are 0-1 composite of PE, PEG, ROE, and debt metrics.*
+*Generated by psx_analysis. Scores run from 0 to 1 and use only the measures that have a figure (P/E, PEG, ROE, D/E). This is a screening list, not investment advice.*

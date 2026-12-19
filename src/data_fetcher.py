@@ -1,12 +1,11 @@
-"""Fetch fundamental and price data for KMI30 constituents.
+"""Fetch fundamental and price data for PSX stocks.
 
-Tries the live KMI30 API first; if the network is unavailable (e.g. in a
-sandbox) it falls back to deterministic offline sample data so the pipeline
-still runs end-to-end.
+Tries the live API, then the live SCSTRade page, then the saved KMI 30
+snapshot. Nothing is invented: a figure a source doesn't have is None, and a
+ticker that no source has is left out.
 """
 
 import logging
-import random
 import re
 from html.parser import HTMLParser
 
@@ -24,39 +23,11 @@ from config.settings import (
     API_TIMEOUT,
     KMI30_TICKERS,
     KMI30_REAL_SNAPSHOT,
-    KMI100_TICKERS,
-    KMI100_REAL_SNAPSHOT,
     SCSTRADE_URL,
     SCSTRADE_HEADERS,
 )
 
 logger = logging.getLogger(__name__)
-
-
-def _offline_fundamentals(ticker: str) -> dict:
-    """Generate deterministic sample fundamentals for a ticker."""
-    rng = random.Random(ticker)
-    price = round(rng.uniform(20, 400), 2)
-    eps = round(rng.uniform(0.5, 12.0), 2)
-    pe = round(price / eps, 2) if eps > 0 else 99.0
-    growth = round(rng.uniform(-5, 40), 1)
-    peg = round(pe / growth, 2) if growth > 0 else 99.0
-    roe = round(rng.uniform(2, 35), 1)
-    debt_to_equity = round(rng.uniform(0.1, 2.5), 2)
-    market_cap = round(rng.uniform(500, 50000), 1)  # in millions TRY
-    return {
-        "ticker": ticker,
-        "price": price,
-        "eps": eps,
-        "pe": pe,
-        "growth_pct": growth,
-        "peg": peg,
-        "roe_pct": roe,
-        "debt_to_equity": debt_to_equity,
-        "market_cap_m": market_cap,
-        "dividend_per_share": 0.0,
-        "source": "offline_sample",
-    }
 
 
 class _TableParser(HTMLParser):
@@ -112,12 +83,25 @@ def _to_float(text: str):
         return None
 
 
+def _pe(pe, price, eps):
+    """P/E, worked out from price and EPS if missing; None for a loss (no meaningful P/E) or when unknown."""
+    if eps is not None and eps <= 0:
+        return None
+    if pe:
+        return pe
+    return round(price / eps, 2) if price and eps else None
+
+
+def _roe(roe, eps):
+    """ROE in percent. A profitable company can't have an ROE of exactly 0: there it means "not given"."""
+    return None if roe == 0 and eps and eps > 0 else roe
+
+
 def _fetch_real_snapshot() -> list:
     """Build records from the real KMI 30 snapshot (SCSTRade valuation table).
 
     The snapshot carries Price, EPS Annual, P/E and ROE for every real
-    constituent. PEG and D/E are not on that page, so they are set to
-    neutral values (99.0 / 0.0) rather than invented.
+    constituent. PEG and D/E are not on that page, so they are None.
     """
     records = []
     for ticker in KMI30_TICKERS:
@@ -128,13 +112,13 @@ def _fetch_real_snapshot() -> list:
             "ticker": ticker,
             "price": row["price"],
             "eps": row["eps"],
-            "pe": row["pe"] if row["pe"] else 99.0,
-            "growth_pct": 0.0,
-            "peg": 99.0,
-            "roe_pct": row["roe"],
-            "debt_to_equity": 0.0,
-            "market_cap_m": 0.0,
-            "source": "real_snapshot",
+            "pe": _pe(row["pe"], row["price"], row["eps"]),
+            "growth_pct": None,
+            "peg": None,
+            "roe_pct": _roe(row["roe"], row["eps"]),
+            "debt_to_equity": None,
+            "market_cap_m": None,
+            "source": "saved_snapshot",
         })
     if not records:
         raise ValueError("no tickers found in the real KMI 30 snapshot")
@@ -161,8 +145,7 @@ def _fetch_scstrade_snapshot() -> list:
 
     The page columns are: Symbol, Name, Price, EPS Annual, EPS Latest,
     P/E, Exp P/E, Price to BV, ROE, ROA, Dividend Yield, Avg 52 Weeks Vol.
-    PEG and D/E are not on the page, so they are set to neutral values
-    (99.0 / 0.0) rather than invented.
+    PEG and D/E are not on the page, so they are None.
     """
     resp = requests.get(
         SCSTRADE_URL, headers=SCSTRADE_HEADERS, timeout=API_TIMEOUT
@@ -199,72 +182,14 @@ def _fetch_scstrade_snapshot() -> list:
 
         records.append({
             "ticker": ticker,
-            "price": price if price is not None else 0.0,
-            "eps": eps if eps is not None else 0.0,
-            "pe": pe if pe is not None else 99.0,
-            "growth_pct": 0.0,
-            "peg": 99.0,
-            "roe_pct": roe if roe is not None else 0.0,
-            "debt_to_equity": 0.0,
-            "market_cap_m": 0.0,
-            "source": "scstrade",
-        })
-    if not records:
-        raise ValueError("no ticker rows parsed from the SCSTRade table")
-    return records
-
-
-def _fetch_kse100_snapshot() -> list:
-    """Parse the SCSTRade KSE 100 valuation table (real PSX constituents).
-
-    The page columns are: Symbol, Name, Price, EPS Annual, EPS Latest,
-    P/E, Exp P/E, Price to BV, ROE, ROA, Dividend Yield, Avg 52 Weeks Vol.
-    PEG and D/E are not on the page, so they are set to neutral values
-    (99.0 / 0.0) rather than invented.
-    """
-    resp = requests.get(
-        SCSTRADE_URL, headers=SCSTRADE_HEADERS, timeout=API_TIMEOUT
-    )
-    resp.raise_for_status()
-
-    parser = _TableParser()
-    parser.feed(resp.text)
-    if not parser.rows:
-        raise ValueError("no table found on the SCSTRade page")
-
-    header = [c.lower() for c in parser.rows[0]]
-
-    col_ticker = _find_col(header, "symbol", "ticker", "code", "hisse")
-    col_price = _find_col(header, "price")
-    col_eps = _find_col(header, "eps annual")
-    col_pe = _find_col(header, "p/e", "pe", "f/k")
-    col_roe = _find_col(header, "roe")
-    if col_ticker is None:
-        raise ValueError("could not identify the symbol column in the SCSTRade table")
-
-    records = []
-    for row in parser.rows[1:]:
-        if col_ticker >= len(row):
-            continue
-        ticker = re.sub(r"[^A-Za-z0-9]", "", row[col_ticker]).upper()
-        if not ticker:
-            continue
-
-        price = _cell_val(row, col_price)
-        eps = _cell_val(row, col_eps)
-        pe = _cell_val(row, col_pe)
-        roe = _cell_val(row, col_roe)
-
-        records.append({
-            "ticker": ticker,
-            "price": price if price is not None else 0.0,
-            "eps": eps if eps is not None else 0.0,
-            "pe": pe if pe is not None else 99.0,
-            "growth_pct": 0.0,
-            "peg": 99.0,
-            "roe_pct": roe if roe is not None else 0.0,
-            "debt_to_equity": 0.0,
-            "market_cap_m": 0.0,
+            "price": price,
+            "eps": eps,
+            "pe": _pe(pe, price, eps),
+            "growth_pct": None,
+            "peg": None,
+            "roe_pct": _roe(roe, eps),
+            "debt_to_equity": None,
+            "market_cap_m": None,
             "source": "scstrade",
         })
     if not records:
@@ -282,54 +207,53 @@ def _fetch_live(ticker: str) -> dict:
         "ticker": ticker,
         "price": data["price"],
         "eps": data["eps"],
-        "pe": data.get("pe", data["price"] / data["eps"] if data["eps"] else 99.0),
-        "growth_pct": data.get("growth_pct", 0.0),
-        "peg": data.get("peg", 99.0),
-        "roe_pct": data.get("roe_pct", 0.0),
-        "debt_to_equity": data.get("debt_to_equity", 0.0),
-        "market_cap_m": data.get("market_cap_m", 0.0),
+        "pe": _pe(data.get("pe"), data["price"], data["eps"]),
+        "growth_pct": data.get("growth_pct"),
+        "peg": data.get("peg"),
+        "roe_pct": _roe(data.get("roe_pct"), data["eps"]),
+        "debt_to_equity": data.get("debt_to_equity"),
+        "market_cap_m": data.get("market_cap_m"),
         "source": "live_api",
     }
 
 
 def fetch_all(tickers=None) -> list:
-    """Return a list of fundamental dicts for every ticker.
+    """Return one record per ticker that a real source knows, in the order asked.
 
-    Tries the live API for each ticker; on any failure (no network, missing
-    dependency, bad response) falls back to the SCSTRade valuation page, and
-    finally to deterministic offline sample data.
+    Sources, best first: the live API, the live SCSTRade page, the saved KMI 30
+    snapshot. Tickers that none of them has are left out, never filled in.
     """
     if tickers is None:
         tickers = KMI30_TICKERS
-
-    # 1) Try the live API per ticker.
+    tickers = list(dict.fromkeys(tickers))
     results = {}
-    for ticker in tickers:
-        if requests is not None:
+
+    if requests is None:
+        logger.warning("The requests package is missing, so no live data can be fetched.")
+    elif "example.com" in API_BASE_URL:
+        logger.warning("No live API is set up (API_BASE_URL is a placeholder address); skipping it.")
+    else:
+        for ticker in tickers:
             try:
                 results[ticker] = _fetch_live(ticker)
-                continue
             except Exception as exc:
                 logger.warning("Live fetch failed for %s (%s).", ticker, exc)
-        results[ticker] = None
 
-    # 2) Fill any gaps from the real KMI 30 snapshot (the actual SCSTRade
-    #    KMI 30 Index table), then the live SCSTRade KSE 100 page as a last resort.
-    if any(r is None for r in results.values()):
-        for fetcher in (_fetch_real_snapshot, _fetch_scstrade_snapshot, _fetch_kse100_snapshot):
-            try:
-                snapshot = {r["ticker"]: r for r in fetcher()}
-            except Exception as exc:
-                logger.warning("SCSTRade fetch failed (%s).", exc)
-                continue
-            for ticker in tickers:
-                if results[ticker] is None and ticker in snapshot:
-                    results[ticker] = snapshot[ticker]
-            if all(r is not None for r in results.values()):
-                break
+    for name, fetcher in (("SCSTRade page", _fetch_scstrade_snapshot),
+                          ("saved snapshot", _fetch_real_snapshot)):
+        if len(results) == len(tickers):
+            break
+        try:
+            found = {r["ticker"]: r for r in fetcher()}
+        except Exception as exc:
+            logger.warning("%s: no data (%s).", name, exc)
+            continue
+        for ticker in tickers:
+            if ticker not in results and ticker in found:
+                results[ticker] = found[ticker]
 
-    # 3) Fill any remaining gaps with offline sample data.
-    for ticker in tickers:
-        if results[ticker] is None:
-            results[ticker] = _offline_fundamentals(ticker)
-    return [results[ticker] for ticker in tickers]
+    missing = [t for t in tickers if t not in results]
+    if missing:
+        logger.warning("No real data for %d of %d tickers; they are left out.", len(missing), len(tickers))
+        logger.debug("Left out: %s", ", ".join(missing))
+    return [results[t] for t in tickers if t in results]

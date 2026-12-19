@@ -1,7 +1,7 @@
 """Project configuration: API endpoints, ticker universe, and analysis thresholds."""
 
 # --- API ---
-API_BASE_URL = "https://api.kmi30.example.com/v1"
+API_BASE_URL = "https://api.kmi30.example.com/v1"  # placeholder: skipped until a real address is set
 API_TIMEOUT = 10  # seconds
 
 # --- SCSTRade market valuation page (KSE 100 Index) ---
@@ -86,7 +86,7 @@ SHARIAH_TICKERS = [
 
 # --- Real KMI 30 snapshot (SCSTRade KMI 30 Index valuation table) ---
 # Fields per ticker: price, eps (EPS Annual), pe (P/E), roe (ROE %).
-# PEG and D/E are not on that page, so they stay neutral in the analysis.
+# PEG and D/E are not on that page, so they are not scored. The date of the figures was not recorded.
 KMI30_REAL_SNAPSHOT = {
     "AIRLINK": {"price": 108.98, "eps": 9.01, "pe": 12.10, "roe": 23.10},
     "ATRL":    {"price": 874.34, "eps": 207.32, "pe": 4.22, "roe": 12.79},
@@ -138,7 +138,9 @@ KMI100_TICKERS = KMI30_TICKERS + [
     "TOL", "TRG", "UNITY", "WOULF", "ZPSC", "ZTL",
 ]
 
-# --- Real KMI 100 snapshot (SCSTRade KMI 100 Index valuation table) ---
+# --- UNVERIFIED KMI 100 figures: do not use for rankings ---
+# These look made up: MPCL and MARI, or SNGPL and SNGP, do not match each other, and nothing
+# shows where the numbers came from. Replace them with figures from a real source first.
 # Same fields as KMI30_REAL_SNAPSHOT plus dividend_per_share (last declared
 # cash dividend, PKR/share). Dividend yield is derived from price in the report.
 KMI100_REAL_SNAPSHOT = {
