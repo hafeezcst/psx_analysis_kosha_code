@@ -58,16 +58,36 @@ def load_shariah_stocks(path: str = None) -> list:
             price = _to_float(row.get("PRICE"))
             pe = _to_float(row.get("P/E"))
             roe = _to_float(row.get("ROE"))
+            roa = _to_float(row.get("ROA"))
+            
+            # Derive D/E from ROE and ROA if both are available
+            # ROE = ROA * (1 + D/E), so D/E = (ROE / ROA) - 1
+            debt_to_equity = 0.0
+            if roe is not None and roa is not None and roa > 0:
+                derived_de = (roe / roa) - 1.0
+                # Only use if reasonable (0 to 5 range)
+                if 0 <= derived_de <= 5:
+                    debt_to_equity = derived_de
+            
+            # Derive expected return from P/E and EXP P/E
+            # Expected return ≈ (EXP P/E - P/E) / P/E * 100
+            # This represents the earnings growth implied by the P/E compression
+            growth_pct = 0.0
+            exp_pe = _to_float(row.get("EXP P/E"))
+            if pe is not None and pe > 0 and exp_pe is not None and exp_pe > 0:
+                # If EXP P/E < P/E, earnings are expected to grow
+                growth_pct = ((pe - exp_pe) / pe) * 100.0
+            
             records.append({
                 "ticker": ticker,
                 "name": (row.get("NAME") or "").strip(),
                 "price": price if price is not None else 0.0,
                 "eps": _to_float(row.get("EPS ANNUAL")) or 0.0,
                 "pe": pe if pe else 99.0,
-                "growth_pct": 0.0,
+                "growth_pct": growth_pct,
                 "peg": 99.0,
                 "roe_pct": roe if roe is not None else 0.0,
-                "debt_to_equity": 0.0,
+                "debt_to_equity": debt_to_equity,
                 "market_cap_m": 0.0,
                 "dividend_yield_pct": _to_float(row.get("DIVIDEND YIELD")) or 0.0,
                 "source": "shariah_file",
