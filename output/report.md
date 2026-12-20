@@ -4,56 +4,56 @@ Universe: 260 shariah-compliant and KMI 30 stocks | Data source: shariah_file
 
 | Rank | Ticker | Price | PE | PEG | ROE % | D/E | Expected Return % | Score | Rationale |
 |------|--------|-------|----|-----|-------|-----|-------------------|-------|-----------|
-| 1 | **ARPL** | 388.0 | 6.84 | 99.0 | 45.11 | 0.0 | 0.0 | 0.75 | low PE (6.84), strong ROE (45.11%), conservative leverage (D/E 0.0) |
-| 2 | **DADX** | 130.36 | 2.93 | 99.0 | 52.45 | 0.0 | 0.0 | 0.75 | low PE (2.93), strong ROE (52.45%), conservative leverage (D/E 0.0) |
-| 3 | **FFC** | 577.02 | 9.87 | 99.0 | 31.41 | 0.0 | 0.0 | 0.75 | low PE (9.87), strong ROE (31.41%), conservative leverage (D/E 0.0) |
-| 4 | **FIMM** | 190.0 | 5.97 | 99.0 | 35.05 | 0.0 | 0.0 | 0.75 | low PE (5.97), strong ROE (35.05%), conservative leverage (D/E 0.0) |
-| 5 | **GAL** | 500.87 | 4.45 | 99.0 | 31.15 | 0.0 | 0.0 | 0.75 | low PE (4.45), strong ROE (31.15%), conservative leverage (D/E 0.0) |
-| 6 | **GHNI** | 1077.63 | 6.63 | 99.0 | 30.98 | 0.0 | 0.0 | 0.75 | low PE (6.63), strong ROE (30.98%), conservative leverage (D/E 0.0) |
-| 7 | **ITANZ** | 33.0 | 2.24 | 99.0 | 65.89 | 0.0 | 0.0 | 0.75 | low PE (2.24), strong ROE (65.89%), conservative leverage (D/E 0.0) |
-| 8 | **MRNS** | 59.16 | 2.04 | 99.0 | 45.6 | 0.0 | 0.0 | 0.75 | low PE (2.04), strong ROE (45.6%), conservative leverage (D/E 0.0) |
-| 9 | **PRL** | 78.97 | 3.15 | 99.0 | 36.89 | 0.0 | 0.0 | 0.75 | low PE (3.15), strong ROE (36.89%), conservative leverage (D/E 0.0) |
-| 10 | **SAZEW** | 1278.63 | 3.27 | 99.0 | 54.87 | 0.0 | 0.0 | 0.75 | low PE (3.27), strong ROE (54.87%), conservative leverage (D/E 0.0) |
-| 11 | **SSGC** | 22.2 | 7.28 | 99.0 | 32.52 | 0.0 | 0.0 | 0.75 | low PE (7.28), strong ROE (32.52%), conservative leverage (D/E 0.0) |
-| 12 | **UDPL** | 91.9 | 3.11 | 99.0 | 104.96 | 0.0 | 0.0 | 0.75 | low PE (3.11), strong ROE (104.96%), conservative leverage (D/E 0.0) |
-| 13 | **GLAXO** | 333.42 | 10.59 | 99.0 | 29.77 | 0.0 | 0.0 | 0.7403 | low PE (10.59), strong ROE (29.77%), conservative leverage (D/E 0.0) |
-| 14 | **MEBL** | 539.21 | 10.9 | 99.0 | 31.89 | 0.0 | 0.0 | 0.7388 | low PE (10.9), strong ROE (31.89%), conservative leverage (D/E 0.0) |
-| 15 | **OTSU** | 450.6 | 11.55 | 99.0 | 40.67 | 0.0 | 0.0 | 0.7306 | low PE (11.55), strong ROE (40.67%), conservative leverage (D/E 0.0) |
-| 16 | **BPL** | 93.18 | 11.66 | 99.0 | 33.45 | 0.0 | 0.0 | 0.7292 | low PE (11.66), strong ROE (33.45%), conservative leverage (D/E 0.0) |
-| 17 | **THCCL** | 70.46 | 11.67 | 99.0 | 38.17 | 0.0 | 0.0 | 0.7291 | low PE (11.67), strong ROE (38.17%), conservative leverage (D/E 0.0) |
-| 18 | **SPSL** | 11.5 | 3.89 | 99.0 | 27.64 | 0.0 | 0.0 | 0.7264 | low PE (3.89), strong ROE (27.64%), conservative leverage (D/E 0.0) |
-| 19 | **SLM** | 20.26 | 11.64 | 99.0 | 29.58 | 0.0 | 0.0 | 0.7253 | low PE (11.64), strong ROE (29.58%), conservative leverage (D/E 0.0) |
-| 20 | **HALEON** | 669.9 | 12.3 | 99.0 | 43.07 | 0.0 | 0.0 | 0.7212 | low PE (12.3), strong ROE (43.07%), conservative leverage (D/E 0.0) |
-| 21 | **HINOON** | 959.41 | 12.34 | 99.0 | 31.28 | 0.0 | 0.0 | 0.7208 | low PE (12.34), strong ROE (31.28%), conservative leverage (D/E 0.0) |
-| 22 | **MARI** | 675.5 | 9.31 | 99.0 | 27.0 | 0.0 | 0.0 | 0.72 | low PE (9.31), strong ROE (27.0%), conservative leverage (D/E 0.0) |
-| 23 | **EFERT** | 225.07 | 12.64 | 99.0 | 52.87 | 0.0 | 0.0 | 0.717 | low PE (12.64), strong ROE (52.87%), conservative leverage (D/E 0.0) |
-| 24 | **HPL** | 3985.68 | 13.21 | 99.0 | 35.47 | 0.0 | 0.0 | 0.7099 | low PE (13.21), strong ROE (35.47%), conservative leverage (D/E 0.0) |
-| 25 | **SMCPL** | 47.04 | 9.39 | 99.0 | 25.28 | 0.0 | 0.0 | 0.7028 | low PE (9.39), strong ROE (25.28%), conservative leverage (D/E 0.0) |
-| 26 | **IREIT** | 7.88 | 2.19 | 99.0 | 23.77 | 0.0 | 0.0 | 0.6877 | low PE (2.19), strong ROE (23.77%), conservative leverage (D/E 0.0) |
-| 27 | **APL** | 570.04 | 4.18 | 99.0 | 22.47 | 0.0 | 0.0 | 0.6747 | low PE (4.18), strong ROE (22.47%), conservative leverage (D/E 0.0) |
-| 28 | **AIRLINK** | 97.4 | 10.81 | 99.0 | 23.1 | 0.0 | 0.0 | 0.6709 | low PE (10.81), strong ROE (23.1%), conservative leverage (D/E 0.0) |
-| 29 | **GCIL** | 31.41 | 8.9 | 99.0 | 21.91 | 0.0 | 0.0 | 0.6691 | low PE (8.9), strong ROE (21.91%), conservative leverage (D/E 0.0) |
-| 30 | **SGF** | 103.7 | 11.07 | 99.0 | 23.05 | 0.0 | 0.0 | 0.6671 | low PE (11.07), strong ROE (23.05%), conservative leverage (D/E 0.0) |
-| 31 | **ABOT** | 1048.83 | 12.89 | 99.0 | 25.19 | 0.0 | 0.0 | 0.6658 | low PE (12.89), strong ROE (25.19%), conservative leverage (D/E 0.0) |
-| 32 | **COLG** | 1290.82 | 16.82 | 99.0 | 44.77 | 0.0 | 0.0 | 0.6647 | strong ROE (44.77%), conservative leverage (D/E 0.0) |
-| 33 | **ECOP** | 38.48 | 4.47 | 99.0 | 20.84 | 0.0 | 0.0 | 0.6584 | low PE (4.47), conservative leverage (D/E 0.0) |
-| 34 | **SNGP** | 81.04 | 3.52 | 99.0 | 20.65 | 0.0 | 0.0 | 0.6565 | low PE (3.52), conservative leverage (D/E 0.0) |
-| 35 | **RMPL** | 8349.61 | 11.8 | 99.0 | 22.41 | 0.0 | 0.0 | 0.6516 | low PE (11.8), strong ROE (22.41%), conservative leverage (D/E 0.0) |
-| 36 | **SOYASUP** | 25.68 | 9.65 | 99.0 | 19.73 | 0.0 | 0.0 | 0.6473 | low PE (9.65), conservative leverage (D/E 0.0) |
-| 37 | **ILP** | 100.22 | 10.68 | 99.0 | 20.38 | 0.0 | 0.0 | 0.6453 | low PE (10.68), conservative leverage (D/E 0.0) |
-| 38 | **MTL** | 293.2 | 18.5 | 99.0 | 68.16 | 0.0 | 0.0 | 0.6438 | strong ROE (68.16%), conservative leverage (D/E 0.0) |
-| 39 | **TICL** | 980.36 | 6.33 | 99.0 | 19.37 | 0.0 | 0.0 | 0.6437 | low PE (6.33), conservative leverage (D/E 0.0) |
-| 40 | **FATIMA** | 147.28 | 10.15 | 99.0 | 19.55 | 0.0 | 0.0 | 0.6436 | low PE (10.15), conservative leverage (D/E 0.0) |
-| 41 | **HUBC** | 208.05 | 5.44 | 99.0 | 19.24 | 0.0 | 0.0 | 0.6424 | low PE (5.44), conservative leverage (D/E 0.0) |
-| 42 | **DYNO** | 217.0 | 3.77 | 99.0 | 19.2 | 0.0 | 0.0 | 0.642 | low PE (3.77), conservative leverage (D/E 0.0) |
-| 43 | **NESTLE** | 7174.29 | 18.87 | 99.0 | 81.08 | 0.0 | 0.0 | 0.6391 | strong ROE (81.08%), conservative leverage (D/E 0.0) |
-| 44 | **FABL** | 92.78 | 6.49 | 99.0 | 18.8 | 0.0 | 0.0 | 0.638 | low PE (6.49), conservative leverage (D/E 0.0) |
-| 45 | **LUCK** | 409.71 | 6.74 | 99.0 | 18.79 | 0.0 | 0.0 | 0.6379 | low PE (6.74), conservative leverage (D/E 0.0) |
-| 46 | **GVGL** | 45.78 | 6.97 | 99.0 | 18.77 | 0.0 | 0.0 | 0.6377 | low PE (6.97), conservative leverage (D/E 0.0) |
-| 47 | **CHCC** | 290.0 | 7.77 | 99.0 | 18.36 | 0.0 | 0.0 | 0.6336 | low PE (7.77), conservative leverage (D/E 0.0) |
-| 48 | **ENGROH** | 302.37 | 6.54 | 99.0 | 18.36 | 0.0 | 0.0 | 0.6336 | low PE (6.54), conservative leverage (D/E 0.0) |
-| 49 | **PIBTL** | 12.34 | 6.53 | 99.0 | 17.9 | 0.0 | 0.0 | 0.629 | low PE (6.53), conservative leverage (D/E 0.0) |
-| 50 | **FCCL** | 58.47 | 8.86 | 99.0 | 16.62 | 0.0 | 0.0 | 0.6162 | low PE (8.86), conservative leverage (D/E 0.0) |
+| 1 | **SSGC** | 22.2 | 7.28 | 99.0 | 32.52 | 0.0 | -162.91 | 0.75 | low PE (7.28), strong ROE (32.52%), conservative leverage (D/E 0.0) |
+| 2 | **MEBL** | 539.21 | 10.9 | 99.0 | 31.89 | 0.0 | 10.09 | 0.7388 | low PE (10.9), strong ROE (31.89%), conservative leverage (D/E 0.0) |
+| 3 | **MRNS** | 59.16 | 2.04 | 99.0 | 45.6 | 0.5536626916524701 | -215.69 | 0.6956 | low PE (2.04), strong ROE (45.6%), conservative leverage (D/E 0.5536626916524701) |
+| 4 | **THCCL** | 70.46 | 11.67 | 99.0 | 38.17 | 0.4205433569036099 | -26.82 | 0.6952 | low PE (11.67), strong ROE (38.17%), conservative leverage (D/E 0.4205433569036099) |
+| 5 | **GLAXO** | 333.42 | 10.59 | 99.0 | 29.77 | 0.505055611729019 | -4.53 | 0.6934 | low PE (10.59), strong ROE (29.77%), conservative leverage (D/E 0.505055611729019) |
+| 6 | **HINOON** | 959.41 | 12.34 | 99.0 | 31.28 | 0.3983012963790791 | -17.91 | 0.6902 | low PE (12.34), strong ROE (31.28%), conservative leverage (D/E 0.3983012963790791) |
+| 7 | **IREIT** | 7.88 | 2.19 | 99.0 | 23.77 | 0.004649196956889146 | -499.54 | 0.6877 | low PE (2.19), strong ROE (23.77%), conservative leverage (D/E 0.004649196956889146) |
+| 8 | **GAL** | 500.87 | 4.45 | 99.0 | 31.15 | 0.63003663003663 | 36.4 | 0.6838 | low PE (4.45), strong ROE (31.15%) |
+| 9 | **MARI** | 675.5 | 9.31 | 99.0 | 27.0 | 0.45867098865478106 | 0.0 | 0.6802 | low PE (9.31), strong ROE (27.0%), conservative leverage (D/E 0.45867098865478106) |
+| 10 | **SPSL** | 11.5 | 3.89 | 99.0 | 27.64 | 0.5136911281489593 | -84.83 | 0.6781 | low PE (3.89), strong ROE (27.64%), conservative leverage (D/E 0.5136911281489593) |
+| 11 | **ITANZ** | 33.0 | 2.24 | 99.0 | 65.89 | 0.7948787796240806 | -35.27 | 0.6585 | low PE (2.24), strong ROE (65.89%) |
+| 12 | **SNGP** | 81.04 | 3.52 | 99.0 | 20.65 | 0.0 | 1.42 | 0.6565 | low PE (3.52), conservative leverage (D/E 0.0) |
+| 13 | **SLM** | 20.26 | 11.64 | 99.0 | 29.58 | 0.706866705135603 | 7.39 | 0.6473 | low PE (11.64), strong ROE (29.58%) |
+| 14 | **SAZEW** | 1278.63 | 3.27 | 99.0 | 54.87 | 0.8979591836734693 | -46.48 | 0.6426 | low PE (3.27), strong ROE (54.87%) |
+| 15 | **FABL** | 92.78 | 6.49 | 99.0 | 18.8 | 0.0 | -7.24 | 0.638 | low PE (6.49), conservative leverage (D/E 0.0) |
+| 16 | **HALEON** | 669.9 | 12.3 | 99.0 | 43.07 | 0.8358908780903664 | -1.14 | 0.6234 | low PE (12.3), strong ROE (43.07%) |
+| 17 | **ABOT** | 1048.83 | 12.89 | 99.0 | 25.19 | 0.4800235017626322 | 10.63 | 0.6227 | low PE (12.89), strong ROE (25.19%), conservative leverage (D/E 0.4800235017626322) |
+| 18 | **HPL** | 3985.68 | 13.21 | 99.0 | 35.47 | 0.7681954137587239 | 22.33 | 0.6225 | low PE (13.21), strong ROE (35.47%) |
+| 19 | **GVGL** | 45.78 | 6.97 | 99.0 | 18.77 | 0.33120567375886534 | -18.94 | 0.6175 | low PE (6.97), conservative leverage (D/E 0.33120567375886534) |
+| 20 | **GHNI** | 1077.63 | 6.63 | 99.0 | 30.98 | 1.0694722778891115 | 33.33 | 0.6162 | low PE (6.63), strong ROE (30.98%) |
+| 21 | **CHCC** | 290.0 | 7.77 | 99.0 | 18.36 | 0.323720259552992 | 18.4 | 0.6146 | low PE (7.77), conservative leverage (D/E 0.323720259552992) |
+| 22 | **COLG** | 1290.82 | 16.82 | 99.0 | 44.77 | 0.5411359724612737 | 5.47 | 0.6123 | strong ROE (44.77%), conservative leverage (D/E 0.5411359724612737) |
+| 23 | **OGDC** | 283.01 | 5.02 | 99.0 | 15.95 | 0.21941896024464835 | -3.59 | 0.6065 | low PE (5.02), conservative leverage (D/E 0.21941896024464835) |
+| 24 | **WAHN** | 231.94 | 4.62 | 99.0 | 14.96 | 0.16329704510108867 | 16.67 | 0.5996 | low PE (4.62), conservative leverage (D/E 0.16329704510108867) |
+| 25 | **TGL** | 186.22 | 7.99 | 99.0 | 14.86 | 0.16275430359937393 | 32.92 | 0.5986 | low PE (7.99), conservative leverage (D/E 0.16275430359937393) |
+| 26 | **TICL** | 980.36 | 6.33 | 99.0 | 19.37 | 0.5646203554119547 | -249.29 | 0.5876 | low PE (6.33), conservative leverage (D/E 0.5646203554119547) |
+| 27 | **DYNO** | 217.0 | 3.77 | 99.0 | 19.2 | 0.5609756097560974 | 0.0 | 0.5865 | low PE (3.77), conservative leverage (D/E 0.5609756097560974) |
+| 28 | **SPEL** | 43.51 | 7.65 | 99.0 | 15.53 | 0.3376399655469422 | 20.52 | 0.5841 | low PE (7.65), conservative leverage (D/E 0.3376399655469422) |
+| 29 | **GCIL** | 31.41 | 8.9 | 99.0 | 21.91 | 0.765511684125705 | 37.42 | 0.5821 | low PE (8.9), strong ROE (21.91%) |
+| 30 | **BWHL** | 219.84 | 9.38 | 99.0 | 13.03 | 0.1998158379373849 | 18.55 | 0.5803 | low PE (9.38), conservative leverage (D/E 0.1998158379373849) |
+| 31 | **GHGL** | 37.65 | 6.38 | 99.0 | 15.18 | 0.34813499111900525 | -32.92 | 0.579 | low PE (6.38), conservative leverage (D/E 0.34813499111900525) |
+| 32 | **FFC** | 577.02 | 9.87 | 99.0 | 31.41 | 1.3163716814159292 | 10.13 | 0.5783 | low PE (9.87), strong ROE (31.41%) |
+| 33 | **CSAP** | 79.24 | 4.76 | 99.0 | 13.36 | 0.25210871602624185 | 0.0 | 0.5756 | low PE (4.76), conservative leverage (D/E 0.25210871602624185) |
+| 34 | **HUBC** | 208.05 | 5.44 | 99.0 | 19.24 | 0.6374468085106382 | 2.94 | 0.5751 | low PE (5.44) |
+| 35 | **APL** | 570.04 | 4.18 | 99.0 | 22.47 | 0.847861842105263 | 36.12 | 0.575 | low PE (4.18), strong ROE (22.47%) |
+| 36 | **GDL** | 16.74 | 10.27 | 99.0 | 12.8 | 0.15732368896925863 | 13.34 | 0.5746 | low PE (10.27), conservative leverage (D/E 0.15732368896925863) |
+| 37 | **SHFA** | 433.98 | 9.82 | 99.0 | 16.1 | 0.44136078782453003 | 13.24 | 0.5739 | low PE (9.82), conservative leverage (D/E 0.44136078782453003) |
+| 38 | **BIPL** | 24.48 | 4.52 | 99.0 | 12.35 | 0.0 | -46.68 | 0.5735 | low PE (4.52), conservative leverage (D/E 0.0) |
+| 39 | **FHAM** | 28.25 | 4.19 | 99.0 | 11.95 | 0.0 | 9.79 | 0.5695 | low PE (4.19), conservative leverage (D/E 0.0) |
+| 40 | **OLPM** | 25.85 | 7.3 | 99.0 | 11.69 | 0.0 | -14.93 | 0.5669 | low PE (7.3), conservative leverage (D/E 0.0) |
+| 41 | **LUCK** | 409.71 | 6.74 | 99.0 | 18.79 | 0.6746880570409981 | -2.97 | 0.5649 | low PE (6.74) |
+| 42 | **PPL** | 203.07 | 6.0 | 99.0 | 13.04 | 0.31319234642497484 | 8.67 | 0.563 | low PE (6.0), conservative leverage (D/E 0.31319234642497484) |
+| 43 | **PIBTL** | 12.34 | 6.53 | 99.0 | 17.9 | 0.636197440585009 | -5.05 | 0.5619 | low PE (6.53) |
+| 44 | **SARC** | 70.99 | 9.34 | 99.0 | 13.23 | 0.354145342886387 | -20.02 | 0.5586 | low PE (9.34), conservative leverage (D/E 0.354145342886387) |
+| 45 | **NETSOL** | 108.64 | 5.81 | 99.0 | 13.21 | 0.39345991561181437 | 17.21 | 0.5523 | low PE (5.81), conservative leverage (D/E 0.39345991561181437) |
+| 46 | **ARPL** | 388.0 | 6.84 | 99.0 | 45.11 | 3.3796116504854368 | 0.0 | 0.55 | low PE (6.84), strong ROE (45.11%) |
+| 47 | **DADX** | 130.36 | 2.93 | 99.0 | 52.45 | 2.251704897706138 | 0.0 | 0.55 | low PE (2.93), strong ROE (52.45%) |
+| 48 | **FIMM** | 190.0 | 5.97 | 99.0 | 35.05 | 2.5948717948717945 | 23.28 | 0.55 | low PE (5.97), strong ROE (35.05%) |
+| 49 | **PRL** | 78.97 | 3.15 | 99.0 | 36.89 | 2.056338028169014 | 71.75 | 0.55 | low PE (3.15), strong ROE (36.89%) |
+| 50 | **UDPL** | 91.9 | 3.11 | 99.0 | 104.96 | 1.5986630354048028 | -1.29 | 0.55 | low PE (3.11), strong ROE (104.96%) |
 
 ---
 *Generated by psx_analysis. Scores are 0-1 composite of PE, PEG, ROE, and debt metrics.*
