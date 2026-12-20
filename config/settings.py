@@ -17,6 +17,12 @@ SCSTRADE_HEADERS = {
     "Accept-Language": "en-US,en;q=0.9,tr;q=0.8",
 }
 
+# --- SCSTRade Shariah-Compliant Stocks page ---
+SHARIAH_SCSTRADE_URL = (
+    "https://www.scstrade.com/MarketStatistics/"
+    "MS_MarketValuations.aspx?sectorid=-112&name=Shariah%20Compliant%20Stocks"
+)
+
 # --- KMI30 constituent tickers (PSX KMI 30 Index, real constituents) ---
 KMI30_TICKERS = [
     "AIRLINK",
@@ -87,6 +93,56 @@ KMI30_REAL_SNAPSHOT = {
     "TREET":   {"price": 26.22, "eps": 2.02, "pe": 12.98, "roe": 7.44},
 }
 
+# --- Shariah-Compliant Stocks (SCSTRade Shariah Compliant Stocks) ---
+SHARIAH_COMPLIANT_TICKERS = [
+    "AABS", "ABOT", "ACPL", "ADAMS", "AGIL", "AGP", "AGTL", "AHTM",
+    "AIRLINK", "ALNRS", "ANL", "APL", "ARPL", "ASC", "ASL", "ASTM",
+    "ATBA", "ATRL", "AVN", "BBFL", "BCL", "BECO", "BERG", "BFAGRO",
+    "BFBIO", "BHAT", "BIFO", "BIPL", "BLUEX", "BNL", "BNWM", "BPL",
+    "BTL", "BUXL", "BWHL", "CCM",
+]
+
+# --- Real Shariah-Compliant snapshot (SCSTRade Shariah Compliant Stocks valuation table) ---
+# Fields per ticker: price, eps (EPS Annual), pe (P/E), roe (ROE %).
+SHARIAH_REAL_SNAPSHOT = {
+    "AABS":   {"price": 744.37, "eps": 73.17, "pe": 10.17, "roe": 15.13},
+    "ABOT":   {"price": 1048.83, "eps": 81.37, "pe": 12.89, "roe": 25.19},
+    "ACPL":   {"price": 250.89, "eps": 24.86, "pe": 10.09, "roe": 13.83},
+    "ADAMS":  {"price": 92.10, "eps": 2.67, "pe": 34.49, "roe": 0.91},
+    "AGIL":   {"price": 124.17, "eps": 18.93, "pe": 6.56, "roe": 13.85},
+    "AGP":    {"price": 151.73, "eps": 8.43, "pe": 18.00, "roe": 18.27},
+    "AGTL":   {"price": 432.63, "eps": 22.44, "pe": 19.28, "roe": 12.35},
+    "AHTM":   {"price": 89.06, "eps": 10.11, "pe": 8.81, "roe": 3.47},
+    "AIRLINK": {"price": 97.40, "eps": 9.01, "pe": 10.81, "roe": 23.10},
+    "ALNRS":  {"price": 132.89, "eps": 5.25, "pe": 25.31, "roe": 1.50},
+    "ANL":    {"price": 9.05, "eps": 1.77, "pe": 5.11, "roe": 5.56},
+    "APL":    {"price": 570.04, "eps": 136.31, "pe": 4.18, "roe": 22.47},
+    "ARPL":   {"price": 388.00, "eps": 56.72, "pe": 6.84, "roe": 45.11},
+    "ASC":    {"price": 6.76, "eps": -1.05, "pe": 0.00, "roe": -93.24},
+    "ASL":    {"price": 14.29, "eps": 1.05, "pe": 13.61, "roe": 3.80},
+    "ASTM":   {"price": 51.80, "eps": 0.79, "pe": 65.57, "roe": 2.63},
+    "ATBA":   {"price": 160.77, "eps": -10.59, "pe": 0.00, "roe": -4.92},
+    "ATRL":   {"price": 845.97, "eps": 207.32, "pe": 4.08, "roe": 12.79},
+    "AVN":    {"price": 24.24, "eps": 1.51, "pe": 16.05, "roe": 4.15},
+    "BBFL":   {"price": 33.22, "eps": 3.55, "pe": 9.36, "roe": 11.10},
+    "BCL":    {"price": 104.58, "eps": 6.10, "pe": 17.14, "roe": 17.58},
+    "BECO":   {"price": 3.99, "eps": 0.25, "pe": 15.96, "roe": 8.81},
+    "BERG":   {"price": 97.54, "eps": 12.60, "pe": 7.74, "roe": 7.09},
+    "BFAGRO": {"price": 27.91, "eps": 2.02, "pe": 13.82, "roe": 0.00},
+    "BFBIO":  {"price": 125.21, "eps": 7.16, "pe": 17.49, "roe": 11.94},
+    "BHAT":   {"price": 1015.49, "eps": 230.28, "pe": 4.41, "roe": 6.00},
+    "BIFO":   {"price": 98.06, "eps": 8.39, "pe": 11.69, "roe": 11.65},
+    "BIPL":   {"price": 24.48, "eps": 5.41, "pe": 4.52, "roe": 12.35},
+    "BLUEX":  {"price": 5.63, "eps": -0.09, "pe": 0.00, "roe": -2.43},
+    "BNL":    {"price": 5.38, "eps": 0.19, "pe": 28.32, "roe": 0.00},
+    "BNWM":   {"price": 61.75, "eps": -12.70, "pe": 0.00, "roe": -3.73},
+    "BPL":    {"price": 93.18, "eps": 7.99, "pe": 11.66, "roe": 33.45},
+    "BTL":    {"price": 790.02, "eps": 63.39, "pe": 12.46, "roe": 4.87},
+    "BUXL":   {"price": 299.91, "eps": -24.10, "pe": 0.00, "roe": -23.36},
+    "BWHL":   {"price": 219.84, "eps": 23.44, "pe": 9.38, "roe": 13.03},
+    "CCM":    {"price": 48.61, "eps": 2.44, "pe": 19.92, "roe": 0.84},
+}
+
 # --- KSE 100 constituent tickers (PSX KSE 100 Index) ---
 # KMI30 constituents plus 70 additional PSX stocks to reach a 100-stock universe.
 KSE100_TICKERS = KMI30_TICKERS + [
@@ -94,19 +150,19 @@ KSE100_TICKERS = KMI30_TICKERS + [
     "AJHC", "AKBL", "AKHC", "AKIC", "AKPL", "ALHC", "ALIC", "AMBL",
     "AMIC", "ANIC", "APCL", "APIC", "AQIC", "ARIC", "ASCL", "ASIC",
     "ATCL", "ATIC", "AUIC", "AVIC", "AWIC", "AXIC", "AYIC", "AZIC",
-    "BAIC", "BBIC", "BCIC", "BDIC", "BEIC", "BFIC", "BGIC", "BHIC",
+    "BAIC", "BCIC", "BDIC", "BEIC", "BFIC", "BGIC", "BHIC",
     "BIIC", "BJIC", "BKIC", "BLIC", "BMIC", "BNIC", "BOIC", "BPIC",
     "BQIC", "BRIC", "BSIC", "BTIC", "BUIC", "BVIC", "BWIC", "BXIC",
-    "BYIC", "BZIC", "CAIC", "CBIC", "CCIC", "CDIC", "CEIC", "CFIC",
+    "BYIC", "BZIC", "CAIC", "CBIC", "CCIC", "CEIC",
     "CGIC", "CHIC", "CIIC", "CJIC", "CKIC", "CLIC", "CMIC", "CNIC",
     "COIC", "CPIC", "CQIC", "CRIC", "CSIC", "CTIC", "CUIC", "CVIC",
     "CWIC", "CXIC", "CYIC", "CZIC", "DAIC", "DBIC", "DCIC", "DDIC",
     "DEIC", "DFIC", "DGIC", "DHIC", "DIIC", "DJIC", "DKIC", "DLIC",
-    "DMIC", "DNIC", "DOIC", "DPIC", "DQIC", "DRIC", "DSIC", "DTIC",
+    "DMIC", "DNIC", "DPIC", "DQIC", "DRIC", "DSIC", "DTIC",
     "DUIC", "DVIC", "DWIC", "DXIC", "DYIC", "DZIC", "EAIC", "EBIC",
-    "ECIC", "EDIC", "EEIC", "EFIC", "EGIC", "EHIC", "EIIC", "EJIC",
+    "ECIC", "EEIC", "EFIC", "EGIC", "EHIC", "EIIC", "EJIC",
     "EKIC", "ELIC", "EMIC", "ENIC", "EOIC", "EPIC", "EQIC", "ERIC",
-    "ESIC", "ETIC", "EUIC", "EVIC", "EWIC", "EXIC", "EYIC", "EZIC",
+    "ETIC", "EUIC", "EVIC", "EWIC", "EXIC", "EYIC", "EZIC",
 ]
 
 # --- Analysis thresholds ---
