@@ -34,45 +34,61 @@ def _rationale(stock: dict) -> str:
     return ", ".join(parts)
 
 
-def _compute_allocation(top: list, equity: float, allocation_pct: float = 100.0) -> list:
+def _compute_allocation(top: list, equity: float, allocation_pct: float = 100.0,
+                        target_weights: dict = None) -> list:
     """Compute asset allocation for each stock based on equity amount and allocation percentage.
-    
+
     Returns a list of dicts with ticker, allocation_amount, allocation_pct, and shares.
-    Allocation is proportional to composite score.
+    If target_weights is provided, uses those fixed percentages; otherwise allocates
+    proportional to composite score.
     """
     if not equity or equity <= 0:
         return []
-    
-    # Calculate total score for proportional allocation
-    total_score = sum(s["composite_score"] for s in top)
-    if total_score <= 0:
-        return []
-    
+
     # Amount to allocate (equity * allocation_pct / 100)
     amount_to_allocate = equity * (allocation_pct / 100.0)
-    
+
     allocations = []
-    for s in top:
+    if target_weights:
+        # Use fixed target weights (must sum to 100)
+        for s in top:
+            ticker = s["ticker"]
+            weight_pct = target_weights.get(ticker, 0.0)
+            if weight_pct <= 0:
+                continue
+            alloc_amount = amount_to_allocate * (weight_pct / 100.0)
+            alloc_pct = weight_pct
+            shares = alloc_amount / s["price"] if s["price"] > 0 else 0
+            allocations.append({
+                "ticker": ticker,
+                "allocation_amount": alloc_amount,
+                "allocation_pct": alloc_pct,
+                "shares": shares,
+                "price": s["price"],
+            })
+    else:
         # Proportional allocation based on composite score
-        weight = s["composite_score"] / total_score
-        alloc_amount = amount_to_allocate * weight
-        alloc_pct = weight * 100.0
-        
-        # Calculate shares (assuming price is in PKR)
-        shares = alloc_amount / s["price"] if s["price"] > 0 else 0
-        
-        allocations.append({
-            "ticker": s["ticker"],
-            "allocation_amount": alloc_amount,
-            "allocation_pct": alloc_pct,
-            "shares": shares,
-            "price": s["price"],
-        })
-    
+        total_score = sum(s["composite_score"] for s in top)
+        if total_score <= 0:
+            return []
+        for s in top:
+            weight = s["composite_score"] / total_score
+            alloc_amount = amount_to_allocate * weight
+            alloc_pct = weight * 100.0
+            shares = alloc_amount / s["price"] if s["price"] > 0 else 0
+            allocations.append({
+                "ticker": s["ticker"],
+                "allocation_amount": alloc_amount,
+                "allocation_pct": alloc_pct,
+                "shares": shares,
+                "price": s["price"],
+            })
+
     return allocations
 
 
-def generate_markdown(ranked: list, top_n: int = None, equity: float = None, allocation_pct: float = None) -> str:
+def generate_markdown(ranked: list, top_n: int = None, equity: float = None, allocation_pct: float = None,
+                      target_weights: dict = None) -> str:
     """Return a Markdown report of the top-N stocks."""
     if top_n is None:
         top_n = TOP_N
@@ -100,7 +116,8 @@ def generate_markdown(ranked: list, top_n: int = None, equity: float = None, all
     
     # Add asset allocation section if equity is provided
     if equity and equity > 0:
-        allocations = _compute_allocation(top, equity, allocation_pct if allocation_pct else 100.0)
+        allocations = _compute_allocation(top, equity, allocation_pct if allocation_pct else 100.0,
+                                          target_weights=target_weights)
         if allocations:
             lines += [
                 "",
@@ -157,7 +174,8 @@ def generate_markdown(ranked: list, top_n: int = None, equity: float = None, all
     return "\n".join(lines)
 
 
-def generate_html(ranked: list, top_n: int = None, equity: float = None, allocation_pct: float = None) -> str:
+def generate_html(ranked: list, top_n: int = None, equity: float = None, allocation_pct: float = None,
+                  target_weights: dict = None) -> str:
     """Return an HTML report of the top-N stocks."""
     if top_n is None:
         top_n = TOP_N
@@ -178,7 +196,8 @@ def generate_html(ranked: list, top_n: int = None, equity: float = None, allocat
     # Build allocation table if equity is provided
     allocation_section = ""
     if equity and equity > 0:
-        allocations = _compute_allocation(top, equity, allocation_pct if allocation_pct else 100.0)
+        allocations = _compute_allocation(top, equity, allocation_pct if allocation_pct else 100.0,
+                                          target_weights=target_weights)
         if allocations:
             alloc_rows = ""
             for alloc in allocations:
@@ -259,7 +278,8 @@ tr:nth-child(even){{background:#fafafa;}}
 """
 
 
-def write_reports(ranked: list, output_dir: str = None, top_n: int = None, equity: float = None, allocation_pct: float = None) -> dict:
+def write_reports(ranked: list, output_dir: str = None, top_n: int = None, equity: float = None, allocation_pct: float = None,
+                  target_weights: dict = None) -> dict:
     """Write Markdown and HTML reports to disk; return their paths."""
     if output_dir is None:
         output_dir = OUTPUT_DIR
@@ -269,9 +289,11 @@ def write_reports(ranked: list, output_dir: str = None, top_n: int = None, equit
     html_path = os.path.join(output_dir, "report.html")
 
     with open(md_path, "w", encoding="utf-8") as f:
-        f.write(generate_markdown(ranked, top_n, equity=equity, allocation_pct=allocation_pct))
+        f.write(generate_markdown(ranked, top_n, equity=equity, allocation_pct=allocation_pct,
+                                  target_weights=target_weights))
     with open(html_path, "w", encoding="utf-8") as f:
-        f.write(generate_html(ranked, top_n, equity=equity, allocation_pct=allocation_pct))
+        f.write(generate_html(ranked, top_n, equity=equity, allocation_pct=allocation_pct,
+                              target_weights=target_weights))
 
     logger.info("Reports written: %s, %s", md_path, html_path)
     return {"markdown": md_path, "html": html_path}

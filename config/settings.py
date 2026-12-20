@@ -127,3 +127,49 @@ MUFAP_BASE_URL = "https://www.mufap.org.pk"
 # --- Output ---
 TOP_N = 25
 OUTPUT_DIR = "output"
+
+# --- Recommended 18-stock portfolio for PKR 40 million, 2.5-year horizon ---
+# Each entry: ticker -> target allocation percentage (must sum to 100).
+# Based on KMI 30 inclusion, fund manager interest, ROE, P/E, and sector diversification.
+RECOMMENDED_PORTFOLIO = {
+    "MEBL":  6.5,   # Banking — best KMI30 bank, high ROE (31.89%)
+    "LUCK":  6.5,   # Cement — KMI30, most fund holdings (5 funds), solid ROE
+    "EFERT": 6.5,   # Fertilizer — KMI30, highest ROE (52.87%), 5 fund holdings
+    "HUBC":  6.5,   # Power — KMI30, 9.61% dividend yield, 3 fund holdings
+    "GAL":   6.0,   # Auto — very low P/E (4.45), high ROE (31.15%)
+    "SAZEW": 6.0,   # Auto — lowest P/E (3.27), highest ROE (54.87%)
+    "MARI":  6.0,   # Oil & Gas — KMI30, good ROE (27%), zero debt
+    "PRL":   6.0,   # Oil & Gas — KMI30, very low P/E (3.15), high ROE (36.89%)
+    "SNGP":  5.5,   # Gas — KMI30, very low P/E (3.52)
+    "SSGC":  5.5,   # Gas — KMI30, high ROE (32.52%), zero debt
+    "GLAXO": 5.5,   # Pharma — good ROE (29.77%), moderate P/E
+    "HPL":   5.5,   # Pharma — high ROE (35.47%), large cap
+    "HALEON":5.0,   # Pharma — high ROE (43.07%)
+    "THCCL": 5.0,   # Cement — high ROE (38.17%)
+    "MRNS":  5.0,   # Sugar — very low P/E (2.04), high ROE (45.6%)
+    "IREIT": 5.0,   # REIT — very low P/E (2.19), provides REIT exposure
+    "FABL":  4.5,   # Banking — low P/E (6.49), banking diversification
+    "FFC":   4.5,   # Fertilizer — KMI30, high ROE (31.41%)
+}
+
+# Sector mapping for the recommended portfolio (used in report generation).
+PORTFOLIO_SECTORS = {
+    "MEBL":   "Banking",
+    "FABL":   "Banking",
+    "LUCK":   "Cement",
+    "THCCL":  "Cement",
+    "EFERT":  "Fertilizer",
+    "FFC":    "Fertilizer",
+    "HUBC":   "Power",
+    "GAL":    "Auto",
+    "SAZEW":  "Auto",
+    "MARI":   "Oil & Gas",
+    "PRL":    "Oil & Gas",
+    "SNGP":   "Gas",
+    "SSGC":   "Gas",
+    "GLAXO":  "Pharma",
+    "HPL":    "Pharma",
+    "HALEON": "Pharma",
+    "MRNS":   "Sugar",
+    "IREIT":  "REIT",
+}

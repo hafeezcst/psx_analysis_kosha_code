@@ -7,7 +7,7 @@ import os
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
-from config.settings import KMI30_TICKERS, TOP_N, OUTPUT_DIR, MIN_EXPECTED_RETURN
+from config.settings import KMI30_TICKERS, TOP_N, OUTPUT_DIR, MIN_EXPECTED_RETURN, RECOMMENDED_PORTFOLIO
 from src.data_fetcher import default_universe, fetch_all
 from src.analysis import rank_stocks
 from src.report import write_reports
@@ -67,6 +67,11 @@ def main(argv=None):
         default=None,
         help="Percentage of equity to allocate to these stocks (0-100, default 100).",
     )
+    parser.add_argument(
+        "--portfolio",
+        action="store_true",
+        help="Use the recommended 18-stock portfolio with fixed target allocation weights.",
+    )
     args, _ = parser.parse_known_args(argv)
 
     logging.basicConfig(
@@ -92,6 +97,15 @@ def main(argv=None):
     logger.info("Annotating with fund holdings data…")
     ranked = annotate_with_fund_holdings(ranked)
 
+    # When --portfolio is set, filter to the recommended 18 tickers and use
+    # fixed target allocation weights instead of score-proportional ones.
+    target_weights = None
+    if args.portfolio:
+        portfolio_tickers = set(RECOMMENDED_PORTFOLIO.keys())
+        ranked = [r for r in ranked if r["ticker"] in portfolio_tickers]
+        target_weights = RECOMMENDED_PORTFOLIO
+        logger.info("Using recommended portfolio: %d tickers with fixed target weights.", len(ranked))
+
     logger.info("Writing top-%d reports…", args.top)
     paths = write_reports(
         ranked,
@@ -99,12 +113,14 @@ def main(argv=None):
         top_n=args.top,
         equity=args.equity,
         allocation_pct=args.allocation,
+        target_weights=target_weights,
     )
 
     # Print the markdown report to stdout for immediate visibility
     from src.report import generate_markdown
     print()
-    print(generate_markdown(ranked, args.top, equity=args.equity, allocation_pct=args.allocation))
+    print(generate_markdown(ranked, args.top, equity=args.equity, allocation_pct=args.allocation,
+                            target_weights=target_weights))
     print(f"\nReports saved to: {paths['markdown']}, {paths['html']}")
     return 0
 
