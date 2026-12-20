@@ -24,6 +24,8 @@ from config.settings import (
     API_TIMEOUT,
     KMI30_TICKERS,
     KMI30_REAL_SNAPSHOT,
+    SHARIAH_COMPLIANT_TICKERS,
+    SHARIAH_REAL_SNAPSHOT,
     SCSTRADE_URL,
     SCSTRADE_HEADERS,
 )
@@ -135,6 +137,35 @@ def _fetch_real_snapshot() -> list:
         })
     if not records:
         raise ValueError("no tickers found in the real KMI 30 snapshot")
+    return records
+
+
+def _fetch_shariah_snapshot() -> list:
+    """Build records from the shariah-compliant TSV snapshot.
+
+    The TSV carries Price, EPS Annual, P/E and ROE for every shariah-compliant
+    PSX stock. PEG and D/E are not in the file, so they are set to neutral
+    values (99.0 / 0.0) rather than invented.
+    """
+    records = []
+    for ticker in SHARIAH_COMPLIANT_TICKERS:
+        row = SHARIAH_REAL_SNAPSHOT.get(ticker)
+        if row is None:
+            continue
+        records.append({
+            "ticker": ticker,
+            "price": row["price"],
+            "eps": row["eps"],
+            "pe": row["pe"] if row["pe"] else 99.0,
+            "growth_pct": 0.0,
+            "peg": 99.0,
+            "roe_pct": row["roe"],
+            "debt_to_equity": 0.0,
+            "market_cap_m": 0.0,
+            "source": "shariah_snapshot",
+        })
+    if not records:
+        raise ValueError("no tickers found in the shariah-compliant snapshot")
     return records
 
 
@@ -311,9 +342,10 @@ def fetch_all(tickers=None) -> list:
         results[ticker] = None
 
     # 2) Fill any gaps from the real KMI 30 snapshot (the actual SCSTRade
-    #    KMI 30 Index table), then the live SCSTRade KSE 100 page as a last resort.
+    #    KMI 30 Index table), then the shariah-compliant TSV snapshot,
+    #    then the live SCSTRade KSE 100 page as a last resort.
     if any(r is None for r in results.values()):
-        for fetcher in (_fetch_real_snapshot, _fetch_scstrade_snapshot, _fetch_kse100_snapshot):
+        for fetcher in (_fetch_real_snapshot, _fetch_shariah_snapshot, _fetch_scstrade_snapshot, _fetch_kse100_snapshot):
             try:
                 snapshot = {r["ticker"]: r for r in fetcher()}
             except Exception as exc:
