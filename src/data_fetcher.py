@@ -327,15 +327,24 @@ def fetch_all(tickers=None) -> list:
     """
     tickers = list(dict.fromkeys(tickers or default_universe()))
 
-    # 1) Try the live API per ticker.
-    results = {}
-    for ticker in tickers:
-        results[ticker] = None
-        if requests is not None:
+    # 1) Try the live API per ticker, when one is set up.
+    results = dict.fromkeys(tickers)
+    if API_BASE_URL and requests is not None:
+        failed = []
+        for ticker in tickers:
             try:
                 results[ticker] = _fetch_live(ticker)
             except Exception as exc:
-                logger.warning("Live fetch failed for %s (%s).", ticker, exc)
+                logger.debug("Live fetch failed for %s (%s).", ticker, exc)
+                failed.append(ticker)
+                if len(failed) == 3 and not any(results.values()):
+                    logger.warning("The live price service isn't answering (%s). Using saved figures.", exc)
+                    break
+        else:
+            if failed:
+                logger.warning("No live figures for %d of %d stocks. Using saved ones for those.", len(failed), len(tickers))
+    else:
+        logger.info("No live price source is set up, so prices are the saved ones.")
 
     # 2) Fill the gaps from saved figures, then from the SCSTRade pages.
     for source in (load_shariah_stocks, _fetch_real_snapshot, _fetch_scstrade_snapshot, _fetch_kse100_snapshot):
