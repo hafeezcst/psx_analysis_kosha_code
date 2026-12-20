@@ -99,7 +99,7 @@ MIN_RETURN_PCT = 10.0       # minimum expected annual return (%) for a pick
 MIN_EXPECTED_RETURN = MIN_RETURN_PCT
 
 # --- Return projection settings ---
-PROJECTION_YEARS = 2        # number of years for projected return calculation
+PROJECTION_YEARS = 2.5      # number of years for projected return calculation
 MAX_RETURN_PE_THRESHOLD = 20.0  # PE threshold for maximum return calculation (PE expansion target)
 
 # --- Scoring weights (must sum to 1.0) ---
