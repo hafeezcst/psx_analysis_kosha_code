@@ -1,12 +1,10 @@
 """Fetch fundamental and price data for KMI30 constituents.
 
 Tries the live KMI30 API first; if the network is unavailable (e.g. in a
-sandbox) it falls back to deterministic offline sample data so the pipeline
-still runs end-to-end.
+sandbox) it falls back to the SCSTRade valuation page.
 """
 
 import logging
-import random
 import re
 from html.parser import HTMLParser
 
@@ -29,31 +27,6 @@ from config.settings import (
 )
 
 logger = logging.getLogger(__name__)
-
-
-def _offline_fundamentals(ticker: str) -> dict:
-    """Generate deterministic sample fundamentals for a ticker."""
-    rng = random.Random(ticker)
-    price = round(rng.uniform(20, 400), 2)
-    eps = round(rng.uniform(0.5, 12.0), 2)
-    pe = round(price / eps, 2) if eps > 0 else 99.0
-    growth = round(rng.uniform(-5, 40), 1)
-    peg = round(pe / growth, 2) if growth > 0 else 99.0
-    roe = round(rng.uniform(2, 35), 1)
-    debt_to_equity = round(rng.uniform(0.1, 2.5), 2)
-    market_cap = round(rng.uniform(500, 50000), 1)  # in millions TRY
-    return {
-        "ticker": ticker,
-        "price": price,
-        "eps": eps,
-        "pe": pe,
-        "growth_pct": growth,
-        "peg": peg,
-        "roe_pct": roe,
-        "debt_to_equity": debt_to_equity,
-        "market_cap_m": market_cap,
-        "source": "offline_sample",
-    }
 
 
 class _TableParser(HTMLParser):
@@ -293,8 +266,7 @@ def fetch_all(tickers=None) -> list:
     """Return a list of fundamental dicts for every ticker.
 
     Tries the live API for each ticker; on any failure (no network, missing
-    dependency, bad response) falls back to the SCSTRade valuation page, and
-    finally to deterministic offline sample data.
+    dependency, bad response) falls back to the SCSTRade valuation page.
     """
     if tickers is None:
         tickers = KMI30_TICKERS
@@ -325,8 +297,4 @@ def fetch_all(tickers=None) -> list:
             if all(r is not None for r in results.values()):
                 break
 
-    # 3) Fill any remaining gaps with offline sample data.
-    for ticker in tickers:
-        if results[ticker] is None:
-            results[ticker] = _offline_fundamentals(ticker)
     return [results[ticker] for ticker in tickers]
