@@ -95,11 +95,11 @@ MAX_PE_RATIO = 30.0        # penalise PE above this
 MAX_PEG_RATIO = 2.0        # penalise PEG above this
 MIN_ROE = 10.0             # percent; below this is penalised
 MAX_DEBT_TO_EQUITY = 1.5   # penalise above this
-MIN_RETURN_PCT = 20.0       # minimum expected annual return (%) for a pick
+MIN_RETURN_PCT = 10.0       # minimum expected annual return (%) for a pick
 MIN_EXPECTED_RETURN = MIN_RETURN_PCT
 
 # --- Return projection settings ---
-PROJECTION_YEARS = 3        # number of years for projected return calculation
+PROJECTION_YEARS = 2        # number of years for projected return calculation
 MAX_RETURN_PE_THRESHOLD = 20.0  # PE threshold for maximum return calculation (PE expansion target)
 
 # --- Scoring weights (must sum to 1.0) ---
