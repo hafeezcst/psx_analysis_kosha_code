@@ -1,5 +1,8 @@
 """Project configuration: API endpoints, ticker universe, and analysis thresholds."""
 
+import csv
+import os
+
 # --- API ---
 API_BASE_URL = "https://api.kmi30.example.com/v1"
 API_TIMEOUT = 10  # seconds
@@ -87,27 +90,49 @@ KMI30_REAL_SNAPSHOT = {
     "TREET":   {"price": 26.22, "eps": 2.02, "pe": 12.98, "roe": 7.44},
 }
 
+# --- Shariah-compliant stock universe (loaded from TSV) ---
+_SHARIAH_TSV = os.path.join(os.path.dirname(__file__), "..", "data", "shariah_compliant_stocks.tsv")
+
+
+def _load_shariah_tsv():
+    """Load the shariah-compliant TSV and return (tickers_list, snapshot_dict)."""
+    tickers = []
+    snapshot = {}
+    with open(_SHARIAH_TSV, newline="", encoding="utf-8") as f:
+        reader = csv.reader(f, delimiter="\t")
+        header = next(reader)  # skip header
+        for row in reader:
+            if not row or not row[0].strip():
+                continue
+            sym = row[0].strip()
+            tickers.append(sym)
+            # Columns: SYMBOL, NAME, PRICE, EPS ANNUAL, EPS LATEST, P/E,
+            #          EXP P/E, PRICE TO BV, ROE, ROA, DIVIDEND YIELD, AVG 52 WEEKS VOL
+            def _f(idx):
+                try:
+                    return float(row[idx].replace(",", "").replace("%", "").strip())
+                except (ValueError, IndexError):
+                    return 0.0
+            snapshot[sym] = {
+                "price": _f(2),
+                "eps": _f(3),
+                "pe": _f(5),
+                "roe": _f(8),
+            }
+    return tickers, snapshot
+
+
+SHARIAH_COMPLIANT_TICKERS, SHARIAH_REAL_SNAPSHOT = _load_shariah_tsv()
+
 # --- KSE 100 constituent tickers (PSX KSE 100 Index) ---
-# KMI30 constituents plus 70 additional PSX stocks to reach a 100-stock universe.
-KSE100_TICKERS = KMI30_TICKERS + [
-    "ABPCL", "ADBL", "AFCC", "AFIC", "AGPCL", "AGRC", "AHCL", "AHTC",
-    "AJHC", "AKBL", "AKHC", "AKIC", "AKPL", "ALHC", "ALIC", "AMBL",
-    "AMIC", "ANIC", "APCL", "APIC", "AQIC", "ARIC", "ASCL", "ASIC",
-    "ATCL", "ATIC", "AUIC", "AVIC", "AWIC", "AXIC", "AYIC", "AZIC",
-    "BAIC", "BBIC", "BCIC", "BDIC", "BEIC", "BFIC", "BGIC", "BHIC",
-    "BIIC", "BJIC", "BKIC", "BLIC", "BMIC", "BNIC", "BOIC", "BPIC",
-    "BQIC", "BRIC", "BSIC", "BTIC", "BUIC", "BVIC", "BWIC", "BXIC",
-    "BYIC", "BZIC", "CAIC", "CBIC", "CCIC", "CDIC", "CEIC", "CFIC",
-    "CGIC", "CHIC", "CIIC", "CJIC", "CKIC", "CLIC", "CMIC", "CNIC",
-    "COIC", "CPIC", "CQIC", "CRIC", "CSIC", "CTIC", "CUIC", "CVIC",
-    "CWIC", "CXIC", "CYIC", "CZIC", "DAIC", "DBIC", "DCIC", "DDIC",
-    "DEIC", "DFIC", "DGIC", "DHIC", "DIIC", "DJIC", "DKIC", "DLIC",
-    "DMIC", "DNIC", "DOIC", "DPIC", "DQIC", "DRIC", "DSIC", "DTIC",
-    "DUIC", "DVIC", "DWIC", "DXIC", "DYIC", "DZIC", "EAIC", "EBIC",
-    "ECIC", "EDIC", "EEIC", "EFIC", "EGIC", "EHIC", "EIIC", "EJIC",
-    "EKIC", "ELIC", "EMIC", "ENIC", "EOIC", "EPIC", "EQIC", "ERIC",
-    "ESIC", "ETIC", "EUIC", "EVIC", "EWIC", "EXIC", "EYIC", "EZIC",
-]
+# Union of shariah-compliant stocks and KMI30 constituents (deduplicated, preserving order).
+_seen = set()
+KSE100_TICKERS = []
+for _t in SHARIAH_COMPLIANT_TICKERS + KMI30_TICKERS:
+    if _t not in _seen:
+        _seen.add(_t)
+        KSE100_TICKERS.append(_t)
+del _seen
 
 # --- Analysis thresholds ---
 MAX_PE_RATIO = 30.0        # penalise PE above this
