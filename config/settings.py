@@ -139,6 +139,8 @@ MAX_PE_RATIO = 30.0        # penalise PE above this
 MAX_PEG_RATIO = 2.0        # penalise PEG above this
 MIN_ROE = 10.0             # percent; below this is penalised
 MAX_DEBT_TO_EQUITY = 1.5   # penalise above this
+MIN_RETURN_PCT = 20.0       # minimum expected annual return (%) for a pick
+MIN_EXPECTED_RETURN = MIN_RETURN_PCT
 
 # --- Scoring weights (must sum to 1.0) ---
 WEIGHTS = {
@@ -149,5 +151,5 @@ WEIGHTS = {
 }
 
 # --- Output ---
-TOP_N = 5
+TOP_N = 25
 OUTPUT_DIR = "output"
