@@ -78,7 +78,11 @@ def score_stock(record: dict) -> dict:
     # Projected return over PROJECTION_YEARS years based on earnings growth
     # Formula: (1 + growth_rate/100) ^ years - 1
     growth_rate_decimal = earnings_growth_rate / 100.0
-    projected_return = ((1 + growth_rate_decimal) ** PROJECTION_YEARS - 1) * 100.0
+    base = 1 + growth_rate_decimal
+    if base <= 0:
+        projected_return = -100.0  # total loss if growth drops value to zero or below
+    else:
+        projected_return = (base ** PROJECTION_YEARS - 1) * 100.0
 
     # Maximum return based on PE expansion to MAX_RETURN_PE_THRESHOLD
     # If current PE is below threshold, assume PE can expand to threshold
