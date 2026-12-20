@@ -7,7 +7,7 @@ import os
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
-from config.settings import KSE100_TICKERS, TOP_N, OUTPUT_DIR, MIN_EXPECTED_RETURN
+from config.settings import KSE100_TICKERS, SHARIAH_TICKERS, TOP_N, OUTPUT_DIR, MIN_EXPECTED_RETURN
 from src.data_fetcher import fetch_all
 from src.analysis import rank_stocks
 from src.report import write_reports
@@ -24,6 +24,13 @@ def main(argv=None):
         nargs="+",
         default=None,
         help="Override the default KSE 100 ticker list.",
+    )
+    parser.add_argument(
+        "--universe",
+        choices=("kse100", "shariah"),
+        default="kse100",
+        help="Ticker universe: 'kse100' (default) or 'shariah' "
+        "(data/shariah_compliant_stocks.tsv).",
     )
     parser.add_argument(
         "--top",
@@ -54,7 +61,12 @@ def main(argv=None):
         format="%(levelname)s %(name)s: %(message)s",
     )
 
-    tickers = args.tickers or KSE100_TICKERS
+    if args.tickers:
+        tickers = args.tickers
+    elif args.universe == "shariah":
+        tickers = list(SHARIAH_TICKERS)
+    else:
+        tickers = KSE100_TICKERS
     logger.info("Fetching data for %d tickers…", len(tickers))
     records = fetch_all(tickers)
 
