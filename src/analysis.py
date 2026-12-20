@@ -11,6 +11,8 @@ from config.settings import (
     MAX_PEG_RATIO,
     MAX_DEBT_TO_EQUITY,
     WEIGHTS,
+    PROJECTION_YEARS,
+    MAX_RETURN_PE_THRESHOLD,
 )
 
 logger = logging.getLogger(__name__)
@@ -70,8 +72,22 @@ def score_stock(record: dict) -> dict:
         + WEIGHTS["debt"] * s_debt
     )
 
-    # Expected return based on earnings growth rate
-    expected_return = record.get("growth_pct", 0.0)
+    # Earnings growth rate (historical or implied from P/E compression)
+    earnings_growth_rate = record.get("growth_pct", 0.0)
+
+    # Projected return over PROJECTION_YEARS years based on earnings growth
+    # Formula: (1 + growth_rate/100) ^ years - 1
+    growth_rate_decimal = earnings_growth_rate / 100.0
+    projected_return = ((1 + growth_rate_decimal) ** PROJECTION_YEARS - 1) * 100.0
+
+    # Maximum return based on PE expansion to MAX_RETURN_PE_THRESHOLD
+    # If current PE is below threshold, assume PE can expand to threshold
+    current_pe = record.get("pe", 0.0)
+    if current_pe > 0 and current_pe < MAX_RETURN_PE_THRESHOLD:
+        # Max return = (threshold_pe / current_pe - 1) * 100
+        max_return_pct = ((MAX_RETURN_PE_THRESHOLD / current_pe) - 1) * 100.0
+    else:
+        max_return_pct = 0.0
 
     out = dict(record)
     out["score_pe"] = round(s_pe, 4)
@@ -79,7 +95,9 @@ def score_stock(record: dict) -> dict:
     out["score_roe"] = round(s_roe, 4)
     out["score_debt"] = round(s_debt, 4)
     out["composite_score"] = round(composite, 4)
-    out["expected_return"] = round(expected_return, 2)
+    out["earnings_growth_rate"] = round(earnings_growth_rate, 2)
+    out["projected_return"] = round(projected_return, 2)
+    out["max_return_pct"] = round(max_return_pct, 2)
     return out
 
 
@@ -90,15 +108,15 @@ def rank_stocks(records: list, top_n: int = 30, min_return: float = None) -> lis
     screening scope). Pass top_n=100 to expand the result to the full
     KSE 100 universe.
 
-    If min_return is provided, only stocks with expected_return >= min_return
+    If min_return is provided, only stocks with projected_return >= min_return
     are included in the ranking.
     """
     scored = [score_stock(r) for r in records]
 
-    # Filter by minimum expected return if specified
+    # Filter by minimum projected return if specified
     if min_return is not None:
-        scored = [r for r in scored if r["expected_return"] >= min_return]
-        logger.info("Filtered %d stocks with expected return >= %.1f%%", len(scored), min_return)
+        scored = [r for r in scored if r["projected_return"] >= min_return]
+        logger.info("Filtered %d stocks with projected return >= %.1f%%", len(scored), min_return)
 
     scored.sort(key=lambda r: r["composite_score"], reverse=True)
     for i, r in enumerate(scored, 1):
