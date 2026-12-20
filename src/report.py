@@ -33,7 +33,45 @@ def _rationale(stock: dict) -> str:
     return ", ".join(parts)
 
 
-def generate_markdown(ranked: list, top_n: int = None) -> str:
+def _compute_allocation(top: list, equity: float, allocation_pct: float = 100.0) -> list:
+    """Compute asset allocation for each stock based on equity amount and allocation percentage.
+    
+    Returns a list of dicts with ticker, allocation_amount, allocation_pct, and shares.
+    Allocation is proportional to composite score.
+    """
+    if not equity or equity <= 0:
+        return []
+    
+    # Calculate total score for proportional allocation
+    total_score = sum(s["composite_score"] for s in top)
+    if total_score <= 0:
+        return []
+    
+    # Amount to allocate (equity * allocation_pct / 100)
+    amount_to_allocate = equity * (allocation_pct / 100.0)
+    
+    allocations = []
+    for s in top:
+        # Proportional allocation based on composite score
+        weight = s["composite_score"] / total_score
+        alloc_amount = amount_to_allocate * weight
+        alloc_pct = weight * 100.0
+        
+        # Calculate shares (assuming price is in PKR)
+        shares = alloc_amount / s["price"] if s["price"] > 0 else 0
+        
+        allocations.append({
+            "ticker": s["ticker"],
+            "allocation_amount": alloc_amount,
+            "allocation_pct": alloc_pct,
+            "shares": shares,
+            "price": s["price"],
+        })
+    
+    return allocations
+
+
+def generate_markdown(ranked: list, top_n: int = None, equity: float = None, allocation_pct: float = None) -> str:
     """Return a Markdown report of the top-N stocks."""
     if top_n is None:
         top_n = TOP_N
@@ -58,6 +96,31 @@ def generate_markdown(ranked: list, top_n: int = None) -> str:
             f"| {s['earnings_growth_rate']} | {s['projected_return']} | {s['max_return_pct']} "
             f"| {s['composite_score']} | {_rationale(s)} |"
         )
+    
+    # Add asset allocation section if equity is provided
+    if equity and equity > 0:
+        allocations = _compute_allocation(top, equity, allocation_pct if allocation_pct else 100.0)
+        if allocations:
+            lines += [
+                "",
+                "## Asset Allocation",
+                "",
+                f"Total Equity: {equity:,.2f} PKR | Allocation: {allocation_pct if allocation_pct else 100.0}%",
+                "",
+                "| Ticker | Allocation Amount (PKR) | Allocation % | Shares | Price |",
+                "|--------|-------------------------|--------------|--------|-------|",
+            ]
+            for alloc in allocations:
+                lines.append(
+                    f"| **{alloc['ticker']}** | {alloc['allocation_amount']:,.2f} "
+                    f"| {alloc['allocation_pct']:.2f}% | {alloc['shares']:.0f} | {alloc['price']:.2f} |"
+                )
+            lines += [
+                "",
+                f"**Total Allocated:** {sum(a['allocation_amount'] for a in allocations):,.2f} PKR",
+                "",
+            ]
+    
     lines += [
         "",
         "---",
@@ -67,7 +130,7 @@ def generate_markdown(ranked: list, top_n: int = None) -> str:
     return "\n".join(lines)
 
 
-def generate_html(ranked: list, top_n: int = None) -> str:
+def generate_html(ranked: list, top_n: int = None, equity: float = None, allocation_pct: float = None) -> str:
     """Return an HTML report of the top-N stocks."""
     if top_n is None:
         top_n = TOP_N
@@ -84,6 +147,32 @@ def generate_html(ranked: list, top_n: int = None) -> str:
             f"<td>{s['earnings_growth_rate']}</td><td>{s['projected_return']}</td><td>{s['max_return_pct']}</td>"
             f"<td>{s['composite_score']}</td><td>{_rationale(s)}</td></tr>\n"
         )
+
+    # Build allocation table if equity is provided
+    allocation_section = ""
+    if equity and equity > 0:
+        allocations = _compute_allocation(top, equity, allocation_pct if allocation_pct else 100.0)
+        if allocations:
+            alloc_rows = ""
+            for alloc in allocations:
+                alloc_rows += (
+                    f"<tr><td><b>{alloc['ticker']}</b></td>"
+                    f"<td>{alloc['allocation_amount']:,.2f}</td>"
+                    f"<td>{alloc['allocation_pct']:.2f}%</td>"
+                    f"<td>{alloc['shares']:.0f}</td>"
+                    f"<td>{alloc['price']:.2f}</td></tr>\n"
+                )
+            total_allocated = sum(a['allocation_amount'] for a in allocations)
+            allocation_section = f"""
+<h2>Asset Allocation</h2>
+<p>Total Equity: {equity:,.2f} PKR | Allocation: {allocation_pct if allocation_pct else 100.0}%</p>
+<table>
+<thead><tr><th>Ticker</th><th>Allocation Amount (PKR)</th><th>Allocation %</th><th>Shares</th><th>Price</th></tr></thead>
+<tbody>
+{alloc_rows}</tbody>
+</table>
+<p><strong>Total Allocated:</strong> {total_allocated:,.2f} PKR</p>
+"""
 
     return f"""<!DOCTYPE html>
 <html lang="en">
@@ -103,12 +192,13 @@ tr:nth-child(even){{background:#fafafa;}}
 <tbody>
 {rows}</tbody>
 </table>
+{allocation_section}
 <p><em>Generated by psx_analysis.</em></p>
 </body></html>
 """
 
 
-def write_reports(ranked: list, output_dir: str = None, top_n: int = None) -> dict:
+def write_reports(ranked: list, output_dir: str = None, top_n: int = None, equity: float = None, allocation_pct: float = None) -> dict:
     """Write Markdown and HTML reports to disk; return their paths."""
     if output_dir is None:
         output_dir = OUTPUT_DIR
@@ -118,9 +208,9 @@ def write_reports(ranked: list, output_dir: str = None, top_n: int = None) -> di
     html_path = os.path.join(output_dir, "report.html")
 
     with open(md_path, "w", encoding="utf-8") as f:
-        f.write(generate_markdown(ranked, top_n))
+        f.write(generate_markdown(ranked, top_n, equity=equity, allocation_pct=allocation_pct))
     with open(html_path, "w", encoding="utf-8") as f:
-        f.write(generate_html(ranked, top_n))
+        f.write(generate_html(ranked, top_n, equity=equity, allocation_pct=allocation_pct))
 
     logger.info("Reports written: %s, %s", md_path, html_path)
     return {"markdown": md_path, "html": html_path}

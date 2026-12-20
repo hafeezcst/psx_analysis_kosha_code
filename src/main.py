@@ -54,6 +54,18 @@ def main(argv=None):
         action="store_true",
         help="Enable debug logging.",
     )
+    parser.add_argument(
+        "--equity",
+        type=float,
+        default=None,
+        help="Total equity amount for asset allocation (e.g., 40000000 for 40 million).",
+    )
+    parser.add_argument(
+        "--allocation",
+        type=float,
+        default=None,
+        help="Percentage of equity to allocate to these stocks (0-100, default 100).",
+    )
     args, _ = parser.parse_known_args(argv)
 
     logging.basicConfig(
@@ -77,12 +89,18 @@ def main(argv=None):
     ranked = rank_stocks(records, top_n=len(records), min_return=args.min_return)
 
     logger.info("Writing top-%d reports…", args.top)
-    paths = write_reports(ranked, output_dir=args.output_dir, top_n=args.top)
+    paths = write_reports(
+        ranked,
+        output_dir=args.output_dir,
+        top_n=args.top,
+        equity=args.equity,
+        allocation_pct=args.allocation,
+    )
 
     # Print the markdown report to stdout for immediate visibility
     from src.report import generate_markdown
     print()
-    print(generate_markdown(ranked, args.top))
+    print(generate_markdown(ranked, args.top, equity=args.equity, allocation_pct=args.allocation))
     print(f"\nReports saved to: {paths['markdown']}, {paths['html']}")
     return 0
 
