@@ -42,14 +42,15 @@ def generate_markdown(ranked: list, top_n: int = None) -> str:
         f"Data source: {top[0]['source'] if top else 'n/a'}"
         + (f" | {prices}" if prices else ""),
         "",
-        "| Rank | Ticker | Price | PE | PEG | ROE % | D/E | Expected Return % | Score | Rationale |",
-        "|------|--------|-------|----|-----|-------|-----|-------------------|-------|-----------|",
+        "| Rank | Ticker | Price | PE | PEG | ROE % | D/E | Earnings Growth % | Projected Return % | Max Return % | Score | Rationale |",
+        "|------|--------|-------|----|-----|-------|-----|-------------------|-------------------|--------------|-------|-----------|",
     ]
     for s in top:
         lines.append(
             f"| {s['rank']} | **{s['ticker']}** | {s['price']} | {s['pe']} "
             f"| {s['peg']} | {s['roe_pct']} | {s['debt_to_equity']} "
-            f"| {s['expected_return']} | {s['composite_score']} | {_rationale(s)} |"
+            f"| {s['earnings_growth_rate']} | {s['projected_return']} | {s['max_return_pct']} "
+            f"| {s['composite_score']} | {_rationale(s)} |"
         )
     lines += [
         "",
@@ -73,7 +74,8 @@ def generate_html(ranked: list, top_n: int = None) -> str:
             f"<tr><td>{s['rank']}</td><td><b>{s['ticker']}</b></td>"
             f"<td>{s['price']}</td><td>{s['pe']}</td><td>{s['peg']}</td>"
             f"<td>{s['roe_pct']}</td><td>{s['debt_to_equity']}</td>"
-            f"<td>{s['expected_return']}</td><td>{s['composite_score']}</td><td>{_rationale(s)}</td></tr>\n"
+            f"<td>{s['earnings_growth_rate']}</td><td>{s['projected_return']}</td><td>{s['max_return_pct']}</td>"
+            f"<td>{s['composite_score']}</td><td>{_rationale(s)}</td></tr>\n"
         )
 
     return f"""<!DOCTYPE html>
@@ -90,7 +92,7 @@ tr:nth-child(even){{background:#fafafa;}}
 <h1>Shariah-Compliant Top-{top_n} Recommendation Report</h1>
 <p>Universe: {len(ranked)} shariah-compliant and KMI 30 stocks &middot; Data source: {top[0]['source'] if top else 'n/a'}{' &middot; ' + prices if prices else ''}</p>
 <table>
-<thead><tr><th>Rank</th><th>Ticker</th><th>Price</th><th>PE</th><th>PEG</th><th>ROE %</th><th>D/E</th><th>Expected Return %</th><th>Score</th><th>Rationale</th></tr></thead>
+<thead><tr><th>Rank</th><th>Ticker</th><th>Price</th><th>PE</th><th>PEG</th><th>ROE %</th><th>D/E</th><th>Earnings Growth %</th><th>Projected Return %</th><th>Max Return %</th><th>Score</th><th>Rationale</th></tr></thead>
 <tbody>
 {rows}</tbody>
 </table>
