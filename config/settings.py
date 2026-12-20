@@ -84,6 +84,18 @@ SHARIAH_TICKERS = [
     "SYS",
 ]
 
+# --- Shariah-compliant universe from data/shariah_compliant_stocks.tsv ---
+# The attached file is the authoritative list of shariah-compliant PSX symbols;
+# the hard-coded list above is only the fallback when the file is missing.
+try:
+    from src.data_fetcher import load_shariah_stocks
+
+    SHARIAH_FILE_TICKERS = [r["ticker"] for r in load_shariah_stocks()]
+except Exception:  # file absent or unreadable
+    SHARIAH_FILE_TICKERS = []
+
+SHARIAH_TICKERS = SHARIAH_FILE_TICKERS or SHARIAH_TICKERS
+
 # --- Real KMI 30 snapshot (SCSTRade KMI 30 Index valuation table) ---
 # Fields per ticker: price, eps (EPS Annual), pe (P/E), roe (ROE %).
 # PEG and D/E are not on that page, so they stay neutral in the analysis.

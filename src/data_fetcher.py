@@ -5,7 +5,9 @@ sandbox) it falls back to deterministic offline sample data so the pipeline
 still runs end-to-end.
 """
 
+import csv
 import logging
+import os
 import random
 import re
 from html.parser import HTMLParser
@@ -31,6 +33,50 @@ from config.settings import (
 )
 
 logger = logging.getLogger(__name__)
+
+# --- Shariah-compliant stock file (data/shariah_compliant_stocks.tsv) ---
+SHARIAH_FILE = os.path.join(
+    os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+    "data",
+    "shariah_compliant_stocks.tsv",
+)
+
+
+def load_shariah_stocks(path: str = None) -> list:
+    """Read the shariah-compliant stock file into fundamental records.
+
+    The file is tab separated with the columns Symbol, Name, Price, EPS Annual,
+    EPS Latest, P/E, Exp P/E, Price to BV, ROE, ROA, Dividend Yield, Avg 52
+    Weeks Vol. PEG and D/E are not in the file, so they stay neutral (99.0 /
+    0.0) rather than being invented.
+    """
+    path = path or SHARIAH_FILE
+    records = []
+    with open(path, encoding="utf-8", newline="") as f:
+        for row in csv.DictReader(f, delimiter="\t"):
+            ticker = re.sub(r"[^A-Za-z0-9]", "", row.get("SYMBOL") or "").upper()
+            if not ticker:
+                continue
+            price = _to_float(row.get("PRICE"))
+            pe = _to_float(row.get("P/E"))
+            roe = _to_float(row.get("ROE"))
+            records.append({
+                "ticker": ticker,
+                "name": (row.get("NAME") or "").strip(),
+                "price": price if price is not None else 0.0,
+                "eps": _to_float(row.get("EPS ANNUAL")) or 0.0,
+                "pe": pe if pe else 99.0,
+                "growth_pct": 0.0,
+                "peg": 99.0,
+                "roe_pct": roe if roe is not None else 0.0,
+                "debt_to_equity": 0.0,
+                "market_cap_m": 0.0,
+                "dividend_yield_pct": _to_float(row.get("DIVIDEND YIELD")) or 0.0,
+                "source": "shariah_file",
+            })
+    if not records:
+        raise ValueError(f"no stock rows found in {path}")
+    return records
 
 
 def _offline_fundamentals(ticker: str) -> dict:
@@ -302,6 +348,19 @@ def fetch_all(tickers=None) -> list:
     if tickers is None:
         tickers = KMI30_TICKERS
 
+    # 0) The shariah-compliant stock file is the authoritative universe when it
+    #    is present: every symbol in it is analysed, and its fundamentals are
+    #    used for any ticker the live API and SCSTRade pages do not cover.
+    shariah_records = {}
+    try:
+        shariah_records = {r["ticker"]: r for r in load_shariah_stocks()}
+    except OSError as exc:
+        logger.warning("Shariah stock file unavailable (%s).", exc)
+    if shariah_records:
+        for ticker in shariah_records:
+            if ticker not in tickers:
+                tickers.append(ticker)
+
     # 1) Try the live API per ticker.
     results = {}
     for ticker in tickers:
@@ -328,7 +387,12 @@ def fetch_all(tickers=None) -> list:
             if all(r is not None for r in results.values()):
                 break
 
-    # 3) Fill any remaining gaps with offline sample data.
+    # 3) Fill any remaining gaps from the shariah-compliant stock file.
+    for ticker in tickers:
+        if results[ticker] is None and ticker in shariah_records:
+            results[ticker] = shariah_records[ticker]
+
+    # 4) Fill any remaining gaps with offline sample data.
     for ticker in tickers:
         if results[ticker] is None:
             results[ticker] = _offline_fundamentals(ticker)
