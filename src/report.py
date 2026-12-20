@@ -34,10 +34,9 @@ def generate_markdown(ranked: list, top_n: int = None) -> str:
     top = ranked[:top_n]
 
     lines = [
-        f"# KSE 100 Top-{top_n} Recommendation Report",
+        f"# Shariah-Compliant Top-{top_n} Recommendation Report",
         "",
-        f"Universe: {len(ranked)} stocks (KSE 100 Index, sectorid=-1) | "
-        f"Scope: top 30 Islamic stocks (expandable to top 100) | "
+        f"Universe: {len(ranked)} shariah-compliant and KMI 30 stocks | "
         f"Data source: {top[0]['source'] if top else 'n/a'}",
         "",
         "| Rank | Ticker | Price | PE | PEG | ROE % | D/E | Expected Return % | Score | Rationale |",
@@ -75,7 +74,7 @@ def generate_html(ranked: list, top_n: int = None) -> str:
 
     return f"""<!DOCTYPE html>
 <html lang="en">
-<head><meta charset="utf-8"><title>KSE 100 Top-{top_n} Report</title>
+<head><meta charset="utf-8"><title>Shariah-Compliant Top-{top_n} Report</title>
 <style>
 body{{font-family:system-ui,sans-serif;margin:2rem;}}
 table{{border-collapse:collapse;width:100%;}}
@@ -84,8 +83,8 @@ th{{background:#f4f4f4;}}
 tr:nth-child(even){{background:#fafafa;}}
 </style></head>
 <body>
-<h1>KSE 100 Top-{top_n} Recommendation Report</h1>
-<p>Universe: {len(ranked)} stocks (KSE 100 Index, sectorid=-1) &middot; Scope: top 30 Islamic stocks (expandable to top 100) &middot; Data source: {top[0]['source'] if top else 'n/a'}</p>
+<h1>Shariah-Compliant Top-{top_n} Recommendation Report</h1>
+<p>Universe: {len(ranked)} shariah-compliant and KMI 30 stocks &middot; Data source: {top[0]['source'] if top else 'n/a'}</p>
 <table>
 <thead><tr><th>Rank</th><th>Ticker</th><th>Price</th><th>PE</th><th>PEG</th><th>ROE %</th><th>D/E</th><th>Expected Return %</th><th>Score</th><th>Rationale</th></tr></thead>
 <tbody>

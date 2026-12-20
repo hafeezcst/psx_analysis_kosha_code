@@ -1,14 +1,12 @@
 """Fetch fundamental and price data for KMI30 constituents.
 
 Tries the live KMI30 API first; if the network is unavailable (e.g. in a
-sandbox) it falls back to deterministic offline sample data so the pipeline
-still runs end-to-end.
+sandbox) it falls back to saved real figures. Nothing is made up.
 """
 
 import csv
 import logging
 import os
-import random
 import re
 from html.parser import HTMLParser
 
@@ -26,8 +24,6 @@ from config.settings import (
     API_TIMEOUT,
     KMI30_TICKERS,
     KMI30_REAL_SNAPSHOT,
-    KMI100_TICKERS,
-    KMI100_REAL_SNAPSHOT,
     SCSTRADE_URL,
     SCSTRADE_HEADERS,
 )
@@ -77,32 +73,6 @@ def load_shariah_stocks(path: str = None) -> list:
     if not records:
         raise ValueError(f"no stock rows found in {path}")
     return records
-
-
-def _offline_fundamentals(ticker: str) -> dict:
-    """Generate deterministic sample fundamentals for a ticker."""
-    rng = random.Random(ticker)
-    price = round(rng.uniform(20, 400), 2)
-    eps = round(rng.uniform(0.5, 12.0), 2)
-    pe = round(price / eps, 2) if eps > 0 else 99.0
-    growth = round(rng.uniform(-5, 40), 1)
-    peg = round(pe / growth, 2) if growth > 0 else 99.0
-    roe = round(rng.uniform(2, 35), 1)
-    debt_to_equity = round(rng.uniform(0.1, 2.5), 2)
-    market_cap = round(rng.uniform(500, 50000), 1)  # in millions TRY
-    return {
-        "ticker": ticker,
-        "price": price,
-        "eps": eps,
-        "pe": pe,
-        "growth_pct": growth,
-        "peg": peg,
-        "roe_pct": roe,
-        "debt_to_equity": debt_to_equity,
-        "market_cap_m": market_cap,
-        "dividend_per_share": 0.0,
-        "source": "offline_sample",
-    }
 
 
 class _TableParser(HTMLParser):
@@ -338,62 +308,49 @@ def _fetch_live(ticker: str) -> dict:
     }
 
 
-def fetch_all(tickers=None) -> list:
-    """Return a list of fundamental dicts for every ticker.
-
-    Tries the live API for each ticker; on any failure (no network, missing
-    dependency, bad response) falls back to the SCSTRade valuation page, and
-    finally to deterministic offline sample data.
-    """
-    if tickers is None:
-        tickers = KMI30_TICKERS
-
-    # 0) The shariah-compliant stock file is the authoritative universe when it
-    #    is present: every symbol in it is analysed, and its fundamentals are
-    #    used for any ticker the live API and SCSTRade pages do not cover.
-    shariah_records = {}
+def default_universe() -> list:
+    """Every stock in the shariah-compliant file, plus any KMI 30 stock that is not in it."""
     try:
-        shariah_records = {r["ticker"]: r for r in load_shariah_stocks()}
-    except OSError as exc:
-        logger.warning("Shariah stock file unavailable (%s).", exc)
-    if shariah_records:
-        for ticker in shariah_records:
-            if ticker not in tickers:
-                tickers.append(ticker)
+        tickers = [r["ticker"] for r in load_shariah_stocks()]
+    except (OSError, ValueError) as exc:
+        logger.warning("Shariah stock file unavailable (%s). Using the KMI 30 stocks only.", exc)
+        tickers = []
+    return list(dict.fromkeys(tickers + KMI30_TICKERS))
+
+
+def fetch_all(tickers=None) -> list:
+    """Return a list of fundamental dicts, one for every ticker that has real figures.
+
+    Tries the live API for each ticker, then the shariah-compliant stock file,
+    the built-in KMI 30 table and the SCSTRade pages. A ticker found in none of
+    them is left out with a warning; figures are never made up.
+    """
+    tickers = list(dict.fromkeys(tickers or default_universe()))
 
     # 1) Try the live API per ticker.
     results = {}
     for ticker in tickers:
+        results[ticker] = None
         if requests is not None:
             try:
                 results[ticker] = _fetch_live(ticker)
-                continue
             except Exception as exc:
                 logger.warning("Live fetch failed for %s (%s).", ticker, exc)
-        results[ticker] = None
 
-    # 2) Fill any gaps from the real KMI 30 snapshot (the actual SCSTRade
-    #    KMI 30 Index table), then the live SCSTRade KSE 100 page as a last resort.
-    if any(r is None for r in results.values()):
-        for fetcher in (_fetch_real_snapshot, _fetch_scstrade_snapshot, _fetch_kse100_snapshot):
-            try:
-                snapshot = {r["ticker"]: r for r in fetcher()}
-            except Exception as exc:
-                logger.warning("SCSTRade fetch failed (%s).", exc)
-                continue
-            for ticker in tickers:
-                if results[ticker] is None and ticker in snapshot:
-                    results[ticker] = snapshot[ticker]
-            if all(r is not None for r in results.values()):
-                break
+    # 2) Fill the gaps from saved figures, then from the SCSTRade pages.
+    for source in (load_shariah_stocks, _fetch_real_snapshot, _fetch_scstrade_snapshot, _fetch_kse100_snapshot):
+        if all(results.values()):
+            break
+        try:
+            snapshot = {r["ticker"]: r for r in source()}
+        except Exception as exc:
+            logger.warning("%s failed (%s).", source.__name__, exc)
+            continue
+        for ticker in tickers:
+            if results[ticker] is None:
+                results[ticker] = snapshot.get(ticker)
 
-    # 3) Fill any remaining gaps from the shariah-compliant stock file.
-    for ticker in tickers:
-        if results[ticker] is None and ticker in shariah_records:
-            results[ticker] = shariah_records[ticker]
-
-    # 4) Fill any remaining gaps with offline sample data.
-    for ticker in tickers:
-        if results[ticker] is None:
-            results[ticker] = _offline_fundamentals(ticker)
-    return [results[ticker] for ticker in tickers]
+    missing = [t for t in tickers if results[t] is None]
+    if missing:
+        logger.warning("No real figures for %s. Left out.", ", ".join(missing))
+    return [results[t] for t in tickers if results[t] is not None]
