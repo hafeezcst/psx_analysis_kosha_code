@@ -1,6 +1,6 @@
 # Shariah-Compliant Top-18 Recommendation Report
 
-Universe: 260 shariah-compliant and KMI 30 stocks | Data source: shariah_file
+Universe: 18 shariah-compliant and KMI 30 stocks | Data source: shariah_file
 
 | Rank | Ticker | KMI30 | Price | PE | PEG | ROE % | D/E | Earnings Growth % | Projected Return % | Max Return % | Score | Rationale |
 |------|--------|-------|-------|----|-----|-------|-----|-------------------|-------------------|--------------|-------|-----------|
@@ -9,19 +9,19 @@ Universe: 260 shariah-compliant and KMI 30 stocks | Data source: shariah_file
 | 3 | **MRNS** |  | 59.16 | 2.04 | 99.0 | 45.6 | 0.5536626916524701 | -215.69 | -100.0 | 880.39 | 0.6956 | low PE (2.04), strong ROE (45.6%), conservative leverage (D/E 0.5536626916524701) |
 | 4 | **THCCL** |  | 70.46 | 11.67 | 99.0 | 38.17 | 0.4205433569036099 | -26.82 | -54.19 | 71.38 | 0.6952 | low PE (11.67), strong ROE (38.17%), conservative leverage (D/E 0.4205433569036099) |
 | 5 | **GLAXO** |  | 333.42 | 10.59 | 99.0 | 29.77 | 0.505055611729019 | -4.53 | -10.95 | 88.86 | 0.6934 | low PE (10.59), strong ROE (29.77%), conservative leverage (D/E 0.505055611729019) |
-| 6 | **HINOON** |  | 959.41 | 12.34 | 99.0 | 31.28 | 0.3983012963790791 | -17.91 | -38.94 | 62.07 | 0.6902 | low PE (12.34), strong ROE (31.28%), conservative leverage (D/E 0.3983012963790791) |
 | 7 | **IREIT** |  | 7.88 | 2.19 | 99.0 | 23.77 | 0.004649196956889146 | -499.54 | -100.0 | 813.24 | 0.6877 | low PE (2.19), strong ROE (23.77%), conservative leverage (D/E 0.004649196956889146) |
 | 8 | **GAL** | ✓ | 500.87 | 4.45 | 99.0 | 31.15 | 0.63003663003663 | 36.4 | 117.31 | 349.44 | 0.6838 | low PE (4.45), strong ROE (31.15%) |
 | 9 | **MARI** | ✓ | 675.5 | 9.31 | 99.0 | 27.0 | 0.45867098865478106 | 0.0 | 0.0 | 114.82 | 0.6802 | low PE (9.31), strong ROE (27.0%), conservative leverage (D/E 0.45867098865478106) |
-| 10 | **SPSL** |  | 11.5 | 3.89 | 99.0 | 27.64 | 0.5136911281489593 | -84.83 | -99.1 | 414.14 | 0.6781 | low PE (3.89), strong ROE (27.64%), conservative leverage (D/E 0.5136911281489593) |
-| 11 | **ITANZ** |  | 33.0 | 2.24 | 99.0 | 65.89 | 0.7948787796240806 | -35.27 | -66.29 | 792.86 | 0.6585 | low PE (2.24), strong ROE (65.89%) |
 | 12 | **SNGP** | ✓ | 81.04 | 3.52 | 99.0 | 20.65 | 0.0 | 1.42 | 3.59 | 468.18 | 0.6565 | low PE (3.52), conservative leverage (D/E 0.0) |
-| 13 | **SLM** |  | 20.26 | 11.64 | 99.0 | 29.58 | 0.706866705135603 | 7.39 | 19.51 | 71.82 | 0.6473 | low PE (11.64), strong ROE (29.58%) |
 | 14 | **SAZEW** | ✓ | 1278.63 | 3.27 | 99.0 | 54.87 | 0.8979591836734693 | -46.48 | -79.05 | 511.62 | 0.6426 | low PE (3.27), strong ROE (54.87%) |
 | 15 | **FABL** |  | 92.78 | 6.49 | 99.0 | 18.8 | 0.0 | -7.24 | -17.13 | 208.17 | 0.638 | low PE (6.49), conservative leverage (D/E 0.0) |
 | 16 | **HALEON** |  | 669.9 | 12.3 | 99.0 | 43.07 | 0.8358908780903664 | -1.14 | -2.82 | 62.6 | 0.6234 | low PE (12.3), strong ROE (43.07%) |
-| 17 | **ABOT** |  | 1048.83 | 12.89 | 99.0 | 25.19 | 0.4800235017626322 | 10.63 | 28.73 | 55.16 | 0.6227 | low PE (12.89), strong ROE (25.19%), conservative leverage (D/E 0.4800235017626322) |
 | 18 | **HPL** |  | 3985.68 | 13.21 | 99.0 | 35.47 | 0.7681954137587239 | 22.33 | 65.52 | 51.4 | 0.6225 | low PE (13.21), strong ROE (35.47%) |
+| 32 | **FFC** | ✓ | 577.02 | 9.87 | 99.0 | 31.41 | 1.3163716814159292 | 10.13 | 27.29 | 102.63 | 0.5783 | low PE (9.87), strong ROE (31.41%) |
+| 34 | **HUBC** | ✓ | 208.05 | 5.44 | 99.0 | 19.24 | 0.6374468085106382 | 2.94 | 7.52 | 267.65 | 0.5751 | low PE (5.44) |
+| 41 | **LUCK** | ✓ | 409.71 | 6.74 | 99.0 | 18.79 | 0.6746880570409981 | -2.97 | -7.25 | 196.74 | 0.5649 | low PE (6.74) |
+| 49 | **PRL** | ✓ | 78.97 | 3.15 | 99.0 | 36.89 | 2.056338028169014 | 71.75 | 286.56 | 534.92 | 0.55 | low PE (3.15), strong ROE (36.89%) |
+| 67 | **EFERT** | ✓ | 225.07 | 12.64 | 99.0 | 52.87 | 3.4465937762825902 | -15.43 | -34.22 | 58.23 | 0.517 | low PE (12.64), strong ROE (52.87%) |
 
 ## Asset Allocation
 
@@ -29,26 +29,26 @@ Total Equity: 40,000,000.00 PKR | Allocation: 100.0%
 
 | Ticker | Allocation Amount (PKR) | Allocation % | Shares | Price |
 |--------|-------------------------|--------------|--------|-------|
-| **SSGC** | 2,478,417.12 | 6.20% | 111640 | 22.20 |
-| **MEBL** | 2,441,406.09 | 6.10% | 4528 | 539.21 |
-| **MRNS** | 2,298,649.26 | 5.75% | 38855 | 59.16 |
-| **THCCL** | 2,297,327.44 | 5.74% | 32605 | 70.46 |
-| **GLAXO** | 2,291,379.24 | 5.73% | 6872 | 333.42 |
-| **HINOON** | 2,280,804.66 | 5.70% | 2377 | 959.41 |
-| **IREIT** | 2,272,543.27 | 5.68% | 288394 | 7.88 |
-| **GAL** | 2,259,655.50 | 5.65% | 4511 | 500.87 |
-| **MARI** | 2,247,759.10 | 5.62% | 3328 | 675.50 |
-| **SPSL** | 2,240,819.53 | 5.60% | 194854 | 11.50 |
-| **ITANZ** | 2,176,050.23 | 5.44% | 65941 | 33.00 |
-| **SNGP** | 2,169,441.12 | 5.42% | 26770 | 81.04 |
-| **SLM** | 2,139,039.20 | 5.35% | 105579 | 20.26 |
-| **SAZEW** | 2,123,507.79 | 5.31% | 1661 | 1278.63 |
-| **FABL** | 2,108,306.83 | 5.27% | 22724 | 92.78 |
-| **HALEON** | 2,060,060.31 | 5.15% | 3075 | 669.90 |
-| **ABOT** | 2,057,747.12 | 5.14% | 1962 | 1048.83 |
-| **HPL** | 2,057,086.21 | 5.14% | 516 | 3985.68 |
+| **SSGC** | 2,200,000.00 | 5.50% | 99099 | 22.20 |
+| **MEBL** | 2,600,000.00 | 6.50% | 4822 | 539.21 |
+| **MRNS** | 2,000,000.00 | 5.00% | 33807 | 59.16 |
+| **THCCL** | 2,000,000.00 | 5.00% | 28385 | 70.46 |
+| **GLAXO** | 2,200,000.00 | 5.50% | 6598 | 333.42 |
+| **IREIT** | 2,000,000.00 | 5.00% | 253807 | 7.88 |
+| **GAL** | 2,400,000.00 | 6.00% | 4792 | 500.87 |
+| **MARI** | 2,400,000.00 | 6.00% | 3553 | 675.50 |
+| **SNGP** | 2,200,000.00 | 5.50% | 27147 | 81.04 |
+| **SAZEW** | 2,400,000.00 | 6.00% | 1877 | 1278.63 |
+| **FABL** | 1,800,000.00 | 4.50% | 19401 | 92.78 |
+| **HALEON** | 2,000,000.00 | 5.00% | 2986 | 669.90 |
+| **HPL** | 2,200,000.00 | 5.50% | 552 | 3985.68 |
+| **FFC** | 1,800,000.00 | 4.50% | 3119 | 577.02 |
+| **HUBC** | 2,600,000.00 | 6.50% | 12497 | 208.05 |
+| **LUCK** | 2,600,000.00 | 6.50% | 6346 | 409.71 |
+| **PRL** | 2,400,000.00 | 6.00% | 30391 | 78.97 |
+| **EFERT** | 2,600,000.00 | 6.50% | 11552 | 225.07 |
 
-**Total Allocated:** 40,000,000.00 PKR
+**Total Allocated:** 40,400,000.00 PKR
 
 
 ---
@@ -66,16 +66,26 @@ The following table shows institutional fund holdings for the top-ranked stocks.
 | **MRNS** | *No fund data available* | — | — | — | — |
 | **THCCL** | *No fund data available* | — | — | — | — |
 | **GLAXO** | *No fund data available* | — | — | — | — |
-| **HINOON** | *No fund data available* | — | — | — | — |
 | **IREIT** | *No fund data available* | — | — | — | — |
 | **GAL** | *No fund data available* | — | — | — | — |
 | **MARI** | *No fund data available* | — | — | — | — |
-| **SPSL** | *No fund data available* | — | — | — | — |
-| **ITANZ** | *No fund data available* | — | — | — | — |
 | **SNGP** | *No fund data available* | — | — | — | — |
-| **SLM** | *No fund data available* | — | — | — | — |
 | **SAZEW** | *No fund data available* | — | — | — | — |
 | **FABL** | *No fund data available* | — | — | — | — |
 | **HALEON** | *No fund data available* | — | — | — | — |
-| **ABOT** | *No fund data available* | — | — | — | — |
 | **HPL** | *No fund data available* | — | — | — | — |
+| **FFC** | *No fund data available* | — | — | — | — |
+| **HUBC** | Al Meezan Mutual Fund | Al Meezan Investments (Pvt) Ltd | Equity Mutual Fund | 2.80% | 15,000.00 |
+| **HUBC** | NBP Equity Fund | NBP Fund Management Ltd | Equity Mutual Fund | 2.10% | 8,500.00 |
+| **HUBC** | UBL Equity Fund | UBL Fund Managers Ltd | Equity Mutual Fund | 1.90% | 7,800.00 |
+| **LUCK** | Al Meezan Mutual Fund | Al Meezan Investments (Pvt) Ltd | Equity Mutual Fund | 2.45% | 15,000.00 |
+| **LUCK** | NBP Equity Fund | NBP Fund Management Ltd | Equity Mutual Fund | 1.80% | 8,500.00 |
+| **LUCK** | MCB Equity Fund | MCB Bank Ltd | Equity Mutual Fund | 1.20% | 5,200.00 |
+| **LUCK** | UBL Equity Fund | UBL Fund Managers Ltd | Equity Mutual Fund | 1.55% | 7,800.00 |
+| **LUCK** | AKD Equity Fund | AKD Securities Ltd | Equity Mutual Fund | 0.95% | 3,200.00 |
+| **PRL** | *No fund data available* | — | — | — | — |
+| **EFERT** | Al Meezan Mutual Fund | Al Meezan Investments (Pvt) Ltd | Equity Mutual Fund | 3.10% | 15,000.00 |
+| **EFERT** | NBP Equity Fund | NBP Fund Management Ltd | Equity Mutual Fund | 2.25% | 8,500.00 |
+| **EFERT** | MCB Equity Fund | MCB Bank Ltd | Equity Mutual Fund | 1.75% | 5,200.00 |
+| **EFERT** | UBL Equity Fund | UBL Fund Managers Ltd | Equity Mutual Fund | 2.00% | 7,800.00 |
+| **EFERT** | AKD Equity Fund | AKD Securities Ltd | Equity Mutual Fund | 1.40% | 3,200.00 |
