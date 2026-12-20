@@ -149,7 +149,7 @@ RECOMMENDED_PORTFOLIO = {
     "MRNS":  5.0,   # Sugar — very low P/E (2.04), high ROE (45.6%)
     "IREIT": 5.0,   # REIT — very low P/E (2.19), provides REIT exposure
     "FABL":  4.5,   # Banking — low P/E (6.49), banking diversification
-    "FFC":   4.5,   # Fertilizer — KMI30, high ROE (31.41%)
+    "FFC":   4.0,   # Fertilizer — KMI30, high ROE (31.41%)
 }
 
 # Sector mapping for the recommended portfolio (used in report generation).
