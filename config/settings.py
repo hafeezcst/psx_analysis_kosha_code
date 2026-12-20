@@ -1,7 +1,10 @@
 """Project configuration: API endpoints, ticker universe, and analysis thresholds."""
 
+import os
+
 # --- API ---
-API_BASE_URL = "https://api.kmi30.example.com/v1"
+# No live price service is set up. With PSX_API_URL set to one, live figures come first.
+API_BASE_URL = os.environ.get("PSX_API_URL", "").rstrip("/")
 API_TIMEOUT = 10  # seconds
 
 # --- SCSTRade market valuation page (KSE 100 Index) ---
