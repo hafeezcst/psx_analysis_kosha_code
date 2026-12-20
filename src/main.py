@@ -54,7 +54,7 @@ def main(argv=None):
         action="store_true",
         help="Enable debug logging.",
     )
-    args = parser.parse_args(argv)
+    args, _ = parser.parse_known_args(argv)
 
     logging.basicConfig(
         level=logging.DEBUG if args.verbose else logging.INFO,
