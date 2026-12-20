@@ -2,11 +2,12 @@
 
 import logging
 import os
+import html
 
 import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
-from config.settings import TOP_N, OUTPUT_DIR, KMI30_TICKERS
+from config.settings import TOP_N, OUTPUT_DIR, KMI30_TICKERS, PORTFOLIO_SECTORS
 from src.psx_saved import describe_prices
 from src.fund_holdings import load_fund_holdings
 
@@ -16,6 +17,30 @@ logger = logging.getLogger(__name__)
 def _is_kmi30(ticker: str) -> bool:
     """Check if ticker is in KMI30 index."""
     return ticker in KMI30_TICKERS
+
+
+def _compute_sector_allocation(allocations: list) -> dict:
+    """Compute sector-level allocation from individual stock allocations."""
+    sector_totals = {}
+    for alloc in allocations:
+        ticker = alloc["ticker"]
+        sector = PORTFOLIO_SECTORS.get(ticker, "Other")
+        if sector not in sector_totals:
+            sector_totals[sector] = {"amount": 0.0, "pct": 0.0, "count": 0}
+        sector_totals[sector]["amount"] += alloc["allocation_amount"]
+        sector_totals[sector]["pct"] += alloc["allocation_pct"]
+        sector_totals[sector]["count"] += 1
+    return sector_totals
+
+
+def _validate_weights(target_weights: dict) -> tuple:
+    """Validate that portfolio weights sum to 100%. Returns (is_valid, total, message)."""
+    if not target_weights:
+        return True, 100.0, ""
+    total = sum(target_weights.values())
+    if abs(total - 100.0) > 0.01:
+        return False, total, f"Portfolio weights sum to {total:.2f}%, not 100%"
+    return True, total, ""
 
 
 def _rationale(stock: dict) -> str:
@@ -116,6 +141,12 @@ def generate_markdown(ranked: list, top_n: int = None, equity: float = None, all
     
     # Add asset allocation section if equity is provided
     if equity and equity > 0:
+        # Validate weights if target_weights is provided
+        if target_weights:
+            is_valid, total, message = _validate_weights(target_weights)
+            if not is_valid:
+                logger.warning(message)
+        
         allocations = _compute_allocation(top, equity, allocation_pct if allocation_pct else 100.0,
                                           target_weights=target_weights)
         if allocations:
@@ -125,14 +156,31 @@ def generate_markdown(ranked: list, top_n: int = None, equity: float = None, all
                 "",
                 f"Total Equity: {equity:,.2f} PKR | Allocation: {allocation_pct if allocation_pct else 100.0}%",
                 "",
-                "| Ticker | Allocation Amount (PKR) | Allocation % | Shares | Price |",
-                "|--------|-------------------------|--------------|--------|-------|",
+                "| Ticker | Sector | Allocation Amount (PKR) | Allocation % | Shares | Price |",
+                "|--------|--------|-------------------------|--------------|--------|-------|",
             ]
             for alloc in allocations:
+                sector = PORTFOLIO_SECTORS.get(alloc['ticker'], "Other")
                 lines.append(
-                    f"| **{alloc['ticker']}** | {alloc['allocation_amount']:,.2f} "
+                    f"| **{alloc['ticker']}** | {sector} | {alloc['allocation_amount']:,.2f} "
                     f"| {alloc['allocation_pct']:.2f}% | {alloc['shares']:.0f} | {alloc['price']:.2f} |"
                 )
+            
+            # Add sector allocation summary
+            sector_totals = _compute_sector_allocation(allocations)
+            lines += [
+                "",
+                "### Sector Allocation Summary",
+                "",
+                "| Sector | Total Amount (PKR) | Total % | Stock Count |",
+                "|--------|-------------------|---------|-------------|",
+            ]
+            for sector in sorted(sector_totals.keys()):
+                data = sector_totals[sector]
+                lines.append(
+                    f"| {sector} | {data['amount']:,.2f} | {data['pct']:.2f}% | {data['count']} |"
+                )
+            
             lines += [
                 "",
                 f"**Total Allocated:** {sum(a['allocation_amount'] for a in allocations):,.2f} PKR",
@@ -186,36 +234,63 @@ def generate_html(ranked: list, top_n: int = None, equity: float = None, allocat
     for s in top:
         kmi30_flag = "✓" if _is_kmi30(s['ticker']) else ""
         rows += (
-            f"<tr><td>{s['rank']}</td><td><b>{s['ticker']}</b></td><td>{kmi30_flag}</td>"
+            f"<tr><td>{s['rank']}</td><td><b>{html.escape(s['ticker'])}</b></td><td>{kmi30_flag}</td>"
             f"<td>{s['price']}</td><td>{s['pe']}</td><td>{s['peg']}</td>"
             f"<td>{s['roe_pct']}</td><td>{s['debt_to_equity']}</td>"
             f"<td>{s['earnings_growth_rate']}</td><td>{s['projected_return']}</td><td>{s['max_return_pct']}</td>"
-            f"<td>{s['composite_score']}</td><td>{_rationale(s)}</td></tr>\n"
+            f"<td>{s['composite_score']}</td><td>{html.escape(_rationale(s))}</td></tr>\n"
         )
 
     # Build allocation table if equity is provided
     allocation_section = ""
     if equity and equity > 0:
+        # Validate weights if target_weights is provided
+        if target_weights:
+            is_valid, total, message = _validate_weights(target_weights)
+            if not is_valid:
+                logger.warning(message)
+        
         allocations = _compute_allocation(top, equity, allocation_pct if allocation_pct else 100.0,
                                           target_weights=target_weights)
         if allocations:
             alloc_rows = ""
             for alloc in allocations:
+                sector = PORTFOLIO_SECTORS.get(alloc['ticker'], "Other")
                 alloc_rows += (
-                    f"<tr><td><b>{alloc['ticker']}</b></td>"
+                    f"<tr><td><b>{html.escape(alloc['ticker'])}</b></td>"
+                    f"<td>{html.escape(sector)}</td>"
                     f"<td>{alloc['allocation_amount']:,.2f}</td>"
                     f"<td>{alloc['allocation_pct']:.2f}%</td>"
                     f"<td>{alloc['shares']:.0f}</td>"
                     f"<td>{alloc['price']:.2f}</td></tr>\n"
                 )
             total_allocated = sum(a['allocation_amount'] for a in allocations)
+            
+            # Compute sector allocation summary
+            sector_totals = _compute_sector_allocation(allocations)
+            sector_rows = ""
+            for sector in sorted(sector_totals.keys()):
+                data = sector_totals[sector]
+                sector_rows += (
+                    f"<tr><td>{html.escape(sector)}</td>"
+                    f"<td>{data['amount']:,.2f}</td>"
+                    f"<td>{data['pct']:.2f}%</td>"
+                    f"<td>{data['count']}</td></tr>\n"
+                )
+            
             allocation_section = f"""
 <h2>Asset Allocation</h2>
 <p>Total Equity: {equity:,.2f} PKR | Allocation: {allocation_pct if allocation_pct else 100.0}%</p>
 <table>
-<thead><tr><th>Ticker</th><th>Allocation Amount (PKR)</th><th>Allocation %</th><th>Shares</th><th>Price</th></tr></thead>
+<thead><tr><th>Ticker</th><th>Sector</th><th>Allocation Amount (PKR)</th><th>Allocation %</th><th>Shares</th><th>Price</th></tr></thead>
 <tbody>
 {alloc_rows}</tbody>
+</table>
+<h3>Sector Allocation Summary</h3>
+<table>
+<thead><tr><th>Sector</th><th>Total Amount (PKR)</th><th>Total %</th><th>Stock Count</th></tr></thead>
+<tbody>
+{sector_rows}</tbody>
 </table>
 <p><strong>Total Allocated:</strong> {total_allocated:,.2f} PKR</p>
 """
@@ -231,16 +306,16 @@ def generate_html(ranked: list, top_n: int = None, equity: float = None, allocat
             if fund_list:
                 for fh in fund_list:
                     fund_rows += (
-                        f"<tr><td><b>{ticker}</b></td>"
-                        f"<td>{fh['fund_name']}</td>"
-                        f"<td>{fh['fund_manager']}</td>"
-                        f"<td>{fh['fund_type']}</td>"
+                        f"<tr><td><b>{html.escape(ticker)}</b></td>"
+                        f"<td>{html.escape(fh['fund_name'])}</td>"
+                        f"<td>{html.escape(fh['fund_manager'])}</td>"
+                        f"<td>{html.escape(fh['fund_type'])}</td>"
                         f"<td>{fh['holding_pct']:.2f}%</td>"
                         f"<td>{fh['aum_m_pkr']:,.2f}</td></tr>\n"
                     )
             else:
                 fund_rows += (
-                    f"<tr><td><b>{ticker}</b></td>"
+                    f"<tr><td><b>{html.escape(ticker)}</b></td>"
                     f"<td colspan=\"5\"><em>No fund data available</em></td></tr>\n"
                 )
         fund_section = f"""
