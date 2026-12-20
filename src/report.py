@@ -7,6 +7,7 @@ import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 from config.settings import TOP_N, OUTPUT_DIR
+from src.psx_saved import describe_prices
 
 logger = logging.getLogger(__name__)
 
@@ -32,12 +33,14 @@ def generate_markdown(ranked: list, top_n: int = None) -> str:
     if top_n is None:
         top_n = TOP_N
     top = ranked[:top_n]
+    prices = describe_prices(ranked)
 
     lines = [
         f"# Shariah-Compliant Top-{top_n} Recommendation Report",
         "",
         f"Universe: {len(ranked)} shariah-compliant and KMI 30 stocks | "
-        f"Data source: {top[0]['source'] if top else 'n/a'}",
+        f"Data source: {top[0]['source'] if top else 'n/a'}"
+        + (f" | {prices}" if prices else ""),
         "",
         "| Rank | Ticker | Price | PE | PEG | ROE % | D/E | Expected Return % | Score | Rationale |",
         "|------|--------|-------|----|-----|-------|-----|-------------------|-------|-----------|",
@@ -62,6 +65,7 @@ def generate_html(ranked: list, top_n: int = None) -> str:
     if top_n is None:
         top_n = TOP_N
     top = ranked[:top_n]
+    prices = describe_prices(ranked)
 
     rows = ""
     for s in top:
@@ -84,7 +88,7 @@ tr:nth-child(even){{background:#fafafa;}}
 </style></head>
 <body>
 <h1>Shariah-Compliant Top-{top_n} Recommendation Report</h1>
-<p>Universe: {len(ranked)} shariah-compliant and KMI 30 stocks &middot; Data source: {top[0]['source'] if top else 'n/a'}</p>
+<p>Universe: {len(ranked)} shariah-compliant and KMI 30 stocks &middot; Data source: {top[0]['source'] if top else 'n/a'}{' &middot; ' + prices if prices else ''}</p>
 <table>
 <thead><tr><th>Rank</th><th>Ticker</th><th>Price</th><th>PE</th><th>PEG</th><th>ROE %</th><th>D/E</th><th>Expected Return %</th><th>Score</th><th>Rationale</th></tr></thead>
 <tbody>

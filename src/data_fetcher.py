@@ -28,6 +28,8 @@ from config.settings import (
     SCSTRADE_HEADERS,
 )
 
+from src.psx_saved import apply_saved_prices
+
 logger = logging.getLogger(__name__)
 
 # --- Shariah-compliant stock file (data/shariah_compliant_stocks.tsv) ---
@@ -362,4 +364,7 @@ def fetch_all(tickers=None) -> list:
     missing = [t for t in tickers if results[t] is None]
     if missing:
         logger.warning("No real figures for %s. Left out.", ", ".join(missing))
-    return [results[t] for t in tickers if results[t] is not None]
+    records = [results[t] for t in tickers if results[t] is not None]
+
+    # 3) Newer prices from the PSX pages saved in data/psx, if there are any.
+    return apply_saved_prices(records)
