@@ -7,8 +7,8 @@ import os
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
-from config.settings import KSE100_TICKERS, SHARIAH_TICKERS, TOP_N, OUTPUT_DIR, MIN_EXPECTED_RETURN
-from src.data_fetcher import fetch_all
+from config.settings import KMI30_TICKERS, TOP_N, OUTPUT_DIR, MIN_EXPECTED_RETURN
+from src.data_fetcher import default_universe, fetch_all
 from src.analysis import rank_stocks
 from src.report import write_reports
 
@@ -17,20 +17,20 @@ logger = logging.getLogger("psx_analysis")
 
 def main(argv=None):
     parser = argparse.ArgumentParser(
-        description="KSE 100 fundamental screening pipeline."
+        description="PSX shariah-compliant stock screening pipeline."
     )
     parser.add_argument(
         "--tickers",
         nargs="+",
         default=None,
-        help="Override the default KSE 100 ticker list.",
+        help="Analyse only these tickers.",
     )
     parser.add_argument(
         "--universe",
-        choices=("kse100", "shariah"),
-        default="kse100",
-        help="Ticker universe: 'kse100' (default) or 'shariah' "
-        "(data/shariah_compliant_stocks.tsv).",
+        choices=("shariah", "kmi30"),
+        default="shariah",
+        help="Ticker universe: 'shariah' (default, data/shariah_compliant_stocks.tsv "
+        "plus KMI 30) or 'kmi30'.",
     )
     parser.add_argument(
         "--top",
@@ -63,15 +63,18 @@ def main(argv=None):
 
     if args.tickers:
         tickers = args.tickers
-    elif args.universe == "shariah":
-        tickers = list(SHARIAH_TICKERS)
+    elif args.universe == "kmi30":
+        tickers = KMI30_TICKERS
     else:
-        tickers = KSE100_TICKERS
+        tickers = default_universe()
     logger.info("Fetching data for %d tickers…", len(tickers))
     records = fetch_all(tickers)
+    if not records:
+        logger.error("No real figures for any of these tickers, so there is nothing to rank.")
+        return 1
 
     logger.info("Analysing and ranking…")
-    ranked = rank_stocks(records, min_return=args.min_return)
+    ranked = rank_stocks(records, top_n=len(records), min_return=args.min_return)
 
     logger.info("Writing top-%d reports…", args.top)
     paths = write_reports(ranked, output_dir=args.output_dir, top_n=args.top)
