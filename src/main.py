@@ -11,6 +11,7 @@ from config.settings import KMI30_TICKERS, TOP_N, OUTPUT_DIR, MIN_EXPECTED_RETUR
 from src.data_fetcher import default_universe, fetch_all
 from src.analysis import rank_stocks
 from src.report import write_reports
+from src.fund_holdings import annotate_with_fund_holdings
 
 logger = logging.getLogger("psx_analysis")
 
@@ -87,6 +88,9 @@ def main(argv=None):
 
     logger.info("Analysing and ranking…")
     ranked = rank_stocks(records, top_n=len(records), min_return=args.min_return)
+
+    logger.info("Annotating with fund holdings data…")
+    ranked = annotate_with_fund_holdings(ranked)
 
     logger.info("Writing top-%d reports…", args.top)
     paths = write_reports(

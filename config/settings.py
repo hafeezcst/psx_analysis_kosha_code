@@ -110,6 +110,20 @@ WEIGHTS = {
     "debt": 0.20,
 }
 
+# --- Fund holdings data ---
+# Path to the optional fund holdings TSV file (data/fund_holdings.tsv).
+# Columns: FUND_NAME, FUND_MANAGER, FUND_TYPE, TICKER, HOLDING_PCT, AUM_M_PKR.
+# Without an external data source (MUFAP, SECP, PSX institutional filings),
+# this file must be populated manually.
+FUND_HOLDINGS_FILE = os.path.join(
+    os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+    "data",
+    "fund_holdings.tsv",
+)
+
+# Placeholder for future MUFAP integration (not currently used).
+MUFAP_BASE_URL = "https://www.mufap.org.pk"
+
 # --- Output ---
 TOP_N = 25
 OUTPUT_DIR = "output"
