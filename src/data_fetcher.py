@@ -85,7 +85,7 @@ def load_shariah_stocks(path: str = None) -> list:
                 "eps": _to_float(row.get("EPS ANNUAL")) or 0.0,
                 "pe": pe if pe else 99.0,
                 "growth_pct": growth_pct,
-                "peg": 99.0,
+                "peg": _compute_peg(pe, growth_pct),
                 "roe_pct": roe if roe is not None else 0.0,
                 "debt_to_equity": debt_to_equity,
                 "market_cap_m": 0.0,
@@ -150,6 +150,20 @@ def _to_float(text: str):
         return None
 
 
+def _compute_peg(pe, growth_pct):
+    """Compute PEG ratio from P/E and earnings growth rate.
+
+    PEG = P/E / growth_rate (%).  Returns 99.0 (neutral placeholder) when
+    growth is non-positive or P/E is unavailable, so the PEG component
+    contributes nothing to the composite score rather than being invented.
+    """
+    if pe is None or pe <= 0:
+        return 99.0
+    if growth_pct is None or growth_pct <= 0:
+        return 99.0
+    return pe / growth_pct
+
+
 def _fetch_real_snapshot() -> list:
     """Build records from the real KMI 30 snapshot (SCSTRade valuation table).
 
@@ -168,7 +182,7 @@ def _fetch_real_snapshot() -> list:
             "eps": row["eps"],
             "pe": row["pe"] if row["pe"] else 99.0,
             "growth_pct": 0.0,
-            "peg": 99.0,
+            "peg": _compute_peg(row["pe"] if row["pe"] else None, 0.0),
             "roe_pct": row["roe"],
             "debt_to_equity": 0.0,
             "market_cap_m": 0.0,
@@ -218,6 +232,7 @@ def _fetch_scstrade_snapshot() -> list:
     col_price = _find_col(header, "price")
     col_eps = _find_col(header, "eps annual")
     col_pe = _find_col(header, "p/e", "pe", "f/k")
+    col_exp_pe = _find_col(header, "exp p/e", "exp pe")
     col_roe = _find_col(header, "roe")
     if col_ticker is None:
         raise ValueError("could not identify the symbol column in the SCSTRade table")
@@ -234,14 +249,20 @@ def _fetch_scstrade_snapshot() -> list:
         eps = _cell_val(row, col_eps)
         pe = _cell_val(row, col_pe)
         roe = _cell_val(row, col_roe)
+        exp_pe = _cell_val(row, col_exp_pe)
+
+        # Derive growth_pct from P/E and EXP P/E (same logic as load_shariah_stocks)
+        growth_pct = 0.0
+        if pe is not None and pe > 0 and exp_pe is not None and exp_pe > 0:
+            growth_pct = ((pe - exp_pe) / pe) * 100.0
 
         records.append({
             "ticker": ticker,
             "price": price if price is not None else 0.0,
             "eps": eps if eps is not None else 0.0,
             "pe": pe if pe is not None else 99.0,
-            "growth_pct": 0.0,
-            "peg": 99.0,
+            "growth_pct": growth_pct,
+            "peg": _compute_peg(pe, growth_pct),
             "roe_pct": roe if roe is not None else 0.0,
             "debt_to_equity": 0.0,
             "market_cap_m": 0.0,
@@ -276,6 +297,7 @@ def _fetch_kse100_snapshot() -> list:
     col_price = _find_col(header, "price")
     col_eps = _find_col(header, "eps annual")
     col_pe = _find_col(header, "p/e", "pe", "f/k")
+    col_exp_pe = _find_col(header, "exp p/e", "exp pe")
     col_roe = _find_col(header, "roe")
     if col_ticker is None:
         raise ValueError("could not identify the symbol column in the SCSTRade table")
@@ -292,14 +314,20 @@ def _fetch_kse100_snapshot() -> list:
         eps = _cell_val(row, col_eps)
         pe = _cell_val(row, col_pe)
         roe = _cell_val(row, col_roe)
+        exp_pe = _cell_val(row, col_exp_pe)
+
+        # Derive growth_pct from P/E and EXP P/E (same logic as load_shariah_stocks)
+        growth_pct = 0.0
+        if pe is not None and pe > 0 and exp_pe is not None and exp_pe > 0:
+            growth_pct = ((pe - exp_pe) / pe) * 100.0
 
         records.append({
             "ticker": ticker,
             "price": price if price is not None else 0.0,
             "eps": eps if eps is not None else 0.0,
             "pe": pe if pe is not None else 99.0,
-            "growth_pct": 0.0,
-            "peg": 99.0,
+            "growth_pct": growth_pct,
+            "peg": _compute_peg(pe, growth_pct),
             "roe_pct": roe if roe is not None else 0.0,
             "debt_to_equity": 0.0,
             "market_cap_m": 0.0,
