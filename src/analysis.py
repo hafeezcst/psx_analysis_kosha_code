@@ -93,6 +93,13 @@ def score_stock(record: dict) -> dict:
     else:
         max_return_pct = 0.0
 
+    # Monthly appreciation rate (annualized growth converted to monthly)
+    # Formula: (1 + growth_rate_decimal) ^ (1/12) - 1
+    if base > 0:
+        monthly_appreciation_pct = ((base ** (1.0 / 12.0)) - 1) * 100.0
+    else:
+        monthly_appreciation_pct = -100.0
+
     out = dict(record)
     out["score_pe"] = round(s_pe, 4)
     out["score_peg"] = round(s_peg, 4)
@@ -102,6 +109,7 @@ def score_stock(record: dict) -> dict:
     out["earnings_growth_rate"] = round(earnings_growth_rate, 2)
     out["projected_return"] = round(projected_return, 2)
     out["max_return_pct"] = round(max_return_pct, 2)
+    out["monthly_appreciation_pct"] = round(monthly_appreciation_pct, 4)
     return out
 
 
