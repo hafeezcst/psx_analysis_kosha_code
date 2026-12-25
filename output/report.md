@@ -1,70 +1,34 @@
-# Shariah-Compliant Top-18 Recommendation Report
+# Shariah-Compliant Top-25 Recommendation Report
 
-Universe: 18 shariah-compliant and KMI 30 stocks | Data source: shariah_file
+Universe: 260 shariah-compliant and KMI 30 stocks | Data source: shariah_file
 
 | Rank | Ticker | KMI30 | Price | PE | PEG | ROE % | D/E | Earnings Growth % | Projected Return % | Max Return % | Score | Rationale |
 |------|--------|-------|-------|----|-----|-------|-----|-------------------|-------------------|--------------|-------|-----------|
-| 1 | **GAL** | ✓ | 500.87 | 4.45 | 0.12223765432098767 | 31.15 | 0.63003663003663 | 36.4 | 117.31 | 349.44 | 0.9186 | low PE (4.45), attractive PEG (0.12223765432098767), strong ROE (31.15%) |
-| 2 | **MEBL** | ✓ | 539.21 | 10.9 | 1.0800909090909094 | 31.89 | 0.0 | 10.09 | 27.17 | 83.49 | 0.8537 | low PE (10.9), strong ROE (31.89%), conservative leverage (D/E 0.0) |
-| 9 | **HPL** |  | 3985.68 | 13.21 | 0.5915393220338981 | 35.47 | 0.7681954137587239 | 22.33 | 65.52 | 51.4 | 0.7985 | low PE (13.21), attractive PEG (0.5915393220338981), strong ROE (35.47%) |
-| 10 | **PRL** | ✓ | 78.97 | 3.15 | 0.04390486725663716 | 36.89 | 2.056338028169014 | 71.75 | 286.56 | 534.92 | 0.7945 | low PE (3.15), attractive PEG (0.04390486725663716), strong ROE (36.89%) |
-| 18 | **SSGC** | ✓ | 22.2 | 7.28 | 99.0 | 32.52 | 0.0 | -162.91 | -100.0 | 174.73 | 0.75 | low PE (7.28), strong ROE (32.52%), conservative leverage (D/E 0.0) |
-| 27 | **FFC** | ✓ | 577.02 | 9.87 | 0.9741689999999998 | 31.41 | 1.3163716814159292 | 10.13 | 27.29 | 102.63 | 0.7065 | low PE (9.87), strong ROE (31.41%) |
-| 31 | **MRNS** |  | 59.16 | 2.04 | 99.0 | 45.6 | 0.5536626916524701 | -215.69 | -100.0 | 880.39 | 0.6956 | low PE (2.04), strong ROE (45.6%), conservative leverage (D/E 0.5536626916524701) |
-| 33 | **THCCL** |  | 70.46 | 11.67 | 99.0 | 38.17 | 0.4205433569036099 | -26.82 | -54.19 | 71.38 | 0.6952 | low PE (11.67), strong ROE (38.17%), conservative leverage (D/E 0.4205433569036099) |
-| 34 | **GLAXO** |  | 333.42 | 10.59 | 99.0 | 29.77 | 0.505055611729019 | -4.53 | -10.95 | 88.86 | 0.6934 | low PE (10.59), strong ROE (29.77%), conservative leverage (D/E 0.505055611729019) |
-| 37 | **IREIT** |  | 7.88 | 2.19 | 99.0 | 23.77 | 0.004649196956889146 | -499.54 | -100.0 | 813.24 | 0.6877 | low PE (2.19), strong ROE (23.77%), conservative leverage (D/E 0.004649196956889146) |
-| 41 | **MARI** | ✓ | 675.5 | 9.31 | 99.0 | 27.0 | 0.45867098865478106 | 0.0 | 0.0 | 114.82 | 0.6802 | low PE (9.31), strong ROE (27.0%), conservative leverage (D/E 0.45867098865478106) |
-| 53 | **SNGP** | ✓ | 81.04 | 3.52 | 2.478080000000009 | 20.65 | 0.0 | 1.42 | 3.59 | 468.18 | 0.6565 | low PE (3.52), conservative leverage (D/E 0.0) |
-| 58 | **SAZEW** | ✓ | 1278.63 | 3.27 | 99.0 | 54.87 | 0.8979591836734693 | -46.48 | -79.05 | 511.62 | 0.6426 | low PE (3.27), strong ROE (54.87%) |
-| 60 | **FABL** |  | 92.78 | 6.49 | 99.0 | 18.8 | 0.0 | -7.24 | -17.13 | 208.17 | 0.638 | low PE (6.49), conservative leverage (D/E 0.0) |
-| 70 | **HALEON** |  | 669.9 | 12.3 | 99.0 | 43.07 | 0.8358908780903664 | -1.14 | -2.82 | 62.6 | 0.6234 | low PE (12.3), strong ROE (43.07%) |
-| 83 | **HUBC** | ✓ | 208.05 | 5.44 | 1.8495999999999986 | 19.24 | 0.6374468085106382 | 2.94 | 7.52 | 267.65 | 0.5939 | low PE (5.44) |
-| 94 | **LUCK** | ✓ | 409.71 | 6.74 | 99.0 | 18.79 | 0.6746880570409981 | -2.97 | -7.25 | 196.74 | 0.5649 | low PE (6.74) |
-| 116 | **EFERT** | ✓ | 225.07 | 12.64 | 99.0 | 52.87 | 3.4465937762825902 | -15.43 | -34.22 | 58.23 | 0.517 | low PE (12.64), strong ROE (52.87%) |
-
-## Asset Allocation
-
-Total Equity: 40,000,000.00 PKR | Allocation: 100.0%
-
-| Ticker | Sector | Allocation Amount (PKR) | Allocation % | Shares | Price |
-|--------|--------|-------------------------|--------------|--------|-------|
-| **GAL** | Auto | 2,400,000.00 | 6.00% | 4792 | 500.87 |
-| **MEBL** | Banking | 2,600,000.00 | 6.50% | 4822 | 539.21 |
-| **HPL** | Pharma | 2,200,000.00 | 5.50% | 552 | 3985.68 |
-| **PRL** | Oil & Gas | 2,400,000.00 | 6.00% | 30391 | 78.97 |
-| **SSGC** | Gas | 2,200,000.00 | 5.50% | 99099 | 22.20 |
-| **FFC** | Fertilizer | 1,400,000.00 | 3.50% | 2426 | 577.02 |
-| **MRNS** | Sugar | 2,000,000.00 | 5.00% | 33807 | 59.16 |
-| **THCCL** | Cement | 2,000,000.00 | 5.00% | 28385 | 70.46 |
-| **GLAXO** | Pharma | 2,200,000.00 | 5.50% | 6598 | 333.42 |
-| **IREIT** | REIT | 2,000,000.00 | 5.00% | 253807 | 7.88 |
-| **MARI** | Oil & Gas | 2,400,000.00 | 6.00% | 3553 | 675.50 |
-| **SNGP** | Gas | 2,200,000.00 | 5.50% | 27147 | 81.04 |
-| **SAZEW** | Auto | 2,400,000.00 | 6.00% | 1877 | 1278.63 |
-| **FABL** | Banking | 1,800,000.00 | 4.50% | 19401 | 92.78 |
-| **HALEON** | Pharma | 2,000,000.00 | 5.00% | 2986 | 669.90 |
-| **HUBC** | Power | 2,600,000.00 | 6.50% | 12497 | 208.05 |
-| **LUCK** | Cement | 2,600,000.00 | 6.50% | 6346 | 409.71 |
-| **EFERT** | Fertilizer | 2,600,000.00 | 6.50% | 11552 | 225.07 |
-
-### Sector Allocation Summary
-
-| Sector | Total Amount (PKR) | Total % | Stock Count |
-|--------|-------------------|---------|-------------|
-| Auto | 4,800,000.00 | 12.00% | 2 |
-| Banking | 4,400,000.00 | 11.00% | 2 |
-| Cement | 4,600,000.00 | 11.50% | 2 |
-| Fertilizer | 4,000,000.00 | 10.00% | 2 |
-| Gas | 4,400,000.00 | 11.00% | 2 |
-| Oil & Gas | 4,800,000.00 | 12.00% | 2 |
-| Pharma | 6,400,000.00 | 16.00% | 3 |
-| Power | 2,600,000.00 | 6.50% | 1 |
-| REIT | 2,000,000.00 | 5.00% | 1 |
-| Sugar | 2,000,000.00 | 5.00% | 1 |
-
-**Total Allocated:** 40,000,000.00 PKR
-
+| 1 | **ZAL** |  | 27.41 | 5.22 | 0.13902244897959182 | 40.66 | 0.4088704088704087 | 37.55 | 121.89 | 283.14 | 0.9505 | low PE (5.22), attractive PEG (0.13902244897959182), strong ROE (40.66%), conservative leverage (D/E 0.4088704088704087) |
+| 2 | **GAL** | ✓ | 496.06 | 4.41 | 0.12079565217391303 | 31.15 | 0.63003663003663 | 36.51 | 117.72 | 353.51 | 0.9187 | low PE (4.41), attractive PEG (0.12079565217391303), strong ROE (31.15%) |
+| 3 | **MEBL** | ✓ | 535.67 | 10.83 | 1.0760449541284405 | 31.89 | 0.0 | 10.06 | 27.09 | 84.67 | 0.8551 | low PE (10.83), strong ROE (31.89%), conservative leverage (D/E 0.0) |
+| 4 | **GHNI** | ✓ | 1098.38 | 6.76 | 0.20310044444444442 | 30.98 | 1.0694722778891115 | 33.28 | 105.09 | 195.86 | 0.8408 | low PE (6.76), attractive PEG (0.20310044444444442), strong ROE (30.98%) |
+| 5 | **TGL** |  | 183.16 | 7.86 | 0.2394558139534884 | 14.86 | 0.16275430359937393 | 32.82 | 103.33 | 154.45 | 0.8187 | low PE (7.86), attractive PEG (0.2394558139534884), conservative leverage (D/E 0.16275430359937393) |
+| 6 | **WAHN** |  | 228.39 | 4.55 | 0.27240131578947374 | 14.96 | 0.16329704510108867 | 16.7 | 47.13 | 339.56 | 0.8155 | low PE (4.55), attractive PEG (0.27240131578947374), conservative leverage (D/E 0.16329704510108867) |
+| 7 | **CHCC** |  | 280.5 | 7.51 | 0.40869637681159426 | 18.36 | 0.323720259552992 | 18.38 | 52.46 | 166.31 | 0.8135 | low PE (7.51), attractive PEG (0.40869637681159426), conservative leverage (D/E 0.323720259552992) |
+| 8 | **APL** |  | 563.45 | 4.13 | 0.11447583892617451 | 22.47 | 0.847861842105263 | 36.08 | 116.01 | 384.26 | 0.8107 | low PE (4.13), attractive PEG (0.11447583892617451), strong ROE (22.47%) |
+| 9 | **CLOV** |  | 5.47 | 6.75 | 0.19471153846153846 | 37.25 | 1.286678944137508 | 34.67 | 110.45 | 196.3 | 0.8085 | low PE (6.75), attractive PEG (0.19471153846153846), strong ROE (37.25%) |
+| 10 | **GCIL** |  | 30.31 | 8.59 | 0.22915559006211184 | 21.91 | 0.765511684125705 | 37.49 | 121.64 | 132.83 | 0.8035 | low PE (8.59), attractive PEG (0.22915559006211184), strong ROE (21.91%) |
+| 11 | **HPL** |  | 3954.0 | 13.11 | 0.5865941979522185 | 35.47 | 0.7681954137587239 | 22.35 | 65.58 | 52.56 | 0.8004 | low PE (13.11), attractive PEG (0.5865941979522185), strong ROE (35.47%) |
+| 12 | **PRL** | ✓ | 72.29 | 2.89 | 0.040348309178743956 | 36.89 | 2.056338028169014 | 71.63 | 285.89 | 592.04 | 0.795 | low PE (2.89), attractive PEG (0.040348309178743956), strong ROE (36.89%) |
+| 13 | **SPEL** |  | 42.22 | 7.42 | 0.36221315789473696 | 15.53 | 0.3376399655469422 | 20.49 | 59.34 | 169.54 | 0.7888 | low PE (7.42), attractive PEG (0.36221315789473696), conservative leverage (D/E 0.3376399655469422) |
+| 14 | **BWHL** |  | 220.94 | 9.43 | 0.5081422857142857 | 13.03 | 0.1998158379373849 | 18.56 | 53.05 | 112.09 | 0.7668 | low PE (9.43), attractive PEG (0.5081422857142857), conservative leverage (D/E 0.1998158379373849) |
+| 15 | **FHAM** |  | 28.29 | 4.19 | 0.42819756097560924 | 11.95 | 0.0 | 9.79 | 26.29 | 377.33 | 0.766 | low PE (4.19), attractive PEG (0.42819756097560924), conservative leverage (D/E 0.0) |
+| 16 | **SLGL** |  | 14.73 | 7.19 | 0.26785544041450776 | 11.25 | 0.30966239813736895 | 26.84 | 81.2 | 178.16 | 0.7621 | low PE (7.19), attractive PEG (0.26785544041450776), conservative leverage (D/E 0.30966239813736895) |
+| 17 | **NETSOL** |  | 110.25 | 5.9 | 0.34127450980392143 | 13.21 | 0.39345991561181437 | 17.29 | 48.98 | 238.98 | 0.7597 | low PE (5.9), attractive PEG (0.34127450980392143), conservative leverage (D/E 0.39345991561181437) |
+| 18 | **FIMM** |  | 246.47 | 7.75 | 0.33183701657458575 | 35.05 | 2.5948717948717945 | 23.35 | 69.0 | 158.06 | 0.7585 | low PE (7.75), attractive PEG (0.33183701657458575), strong ROE (35.05%) |
+| 19 | **ATRL** | ✓ | 826.0 | 3.98 | 0.05657285714285714 | 12.79 | 0.6067839195979898 | 70.35 | 278.76 | 402.51 | 0.7582 | low PE (3.98), attractive PEG (0.05657285714285714) |
+| 20 | **SSGC** | ✓ | 22.87 | 7.5 | 99.0 | 32.52 | 0.0 | -162.93 | -100.0 | 166.67 | 0.75 | low PE (7.5), strong ROE (32.52%), conservative leverage (D/E 0.0) |
+| 21 | **BPL** |  | 102.8 | 12.87 | 0.18694909706546275 | 33.45 | 1.5417933130699089 | 68.84 | 270.43 | 55.4 | 0.7408 | low PE (12.87), attractive PEG (0.18694909706546275), strong ROE (33.45%) |
+| 22 | **SHFA** |  | 432.43 | 9.79 | 0.7372623076923082 | 16.1 | 0.44136078782453003 | 13.28 | 36.58 | 104.29 | 0.7317 | low PE (9.79), conservative leverage (D/E 0.44136078782453003) |
+| 23 | **GDL** |  | 16.56 | 10.16 | 0.7646340740740744 | 12.8 | 0.15732368896925863 | 13.29 | 36.6 | 96.85 | 0.7304 | low PE (10.16), conservative leverage (D/E 0.15732368896925863) |
+| 24 | **PPL** | ✓ | 199.51 | 5.9 | 0.6825490196078423 | 13.04 | 0.31319234642497484 | 8.64 | 23.03 | 238.98 | 0.7277 | low PE (5.9), conservative leverage (D/E 0.31319234642497484) |
+| 25 | **PIOC** |  | 255.79 | 8.81 | 0.3480542600896861 | 13.32 | 0.6048192771084335 | 25.31 | 75.79 | 127.01 | 0.7274 | low PE (8.81), attractive PEG (0.3480542600896861) |
 
 ---
 *Generated by psx_analysis. Scores are 0-1 composite of PE, PEG, ROE, and debt metrics.*
@@ -76,31 +40,28 @@ The following table shows institutional fund holdings for the top-ranked stocks.
 
 | Ticker | Fund Name | Fund Manager | Fund Type | Holding % | AUM (M PKR) |
 |--------|-----------|--------------|-----------|-----------|-------------|
+| **ZAL** | *No fund data available* | — | — | — | — |
 | **GAL** | *No fund data available* | — | — | — | — |
 | **MEBL** | *No fund data available* | — | — | — | — |
+| **GHNI** | *No fund data available* | — | — | — | — |
+| **TGL** | *No fund data available* | — | — | — | — |
+| **WAHN** | *No fund data available* | — | — | — | — |
+| **CHCC** | *No fund data available* | — | — | — | — |
+| **APL** | *No fund data available* | — | — | — | — |
+| **CLOV** | *No fund data available* | — | — | — | — |
+| **GCIL** | *No fund data available* | — | — | — | — |
 | **HPL** | *No fund data available* | — | — | — | — |
 | **PRL** | *No fund data available* | — | — | — | — |
+| **SPEL** | *No fund data available* | — | — | — | — |
+| **BWHL** | *No fund data available* | — | — | — | — |
+| **FHAM** | *No fund data available* | — | — | — | — |
+| **SLGL** | *No fund data available* | — | — | — | — |
+| **NETSOL** | *No fund data available* | — | — | — | — |
+| **FIMM** | *No fund data available* | — | — | — | — |
+| **ATRL** | *No fund data available* | — | — | — | — |
 | **SSGC** | *No fund data available* | — | — | — | — |
-| **FFC** | *No fund data available* | — | — | — | — |
-| **MRNS** | *No fund data available* | — | — | — | — |
-| **THCCL** | *No fund data available* | — | — | — | — |
-| **GLAXO** | *No fund data available* | — | — | — | — |
-| **IREIT** | *No fund data available* | — | — | — | — |
-| **MARI** | *No fund data available* | — | — | — | — |
-| **SNGP** | *No fund data available* | — | — | — | — |
-| **SAZEW** | *No fund data available* | — | — | — | — |
-| **FABL** | *No fund data available* | — | — | — | — |
-| **HALEON** | *No fund data available* | — | — | — | — |
-| **HUBC** | Al Meezan Mutual Fund | Al Meezan Investments (Pvt) Ltd | Equity Mutual Fund | 2.80% | 15,000.00 |
-| **HUBC** | NBP Equity Fund | NBP Fund Management Ltd | Equity Mutual Fund | 2.10% | 8,500.00 |
-| **HUBC** | UBL Equity Fund | UBL Fund Managers Ltd | Equity Mutual Fund | 1.90% | 7,800.00 |
-| **LUCK** | Al Meezan Mutual Fund | Al Meezan Investments (Pvt) Ltd | Equity Mutual Fund | 2.45% | 15,000.00 |
-| **LUCK** | NBP Equity Fund | NBP Fund Management Ltd | Equity Mutual Fund | 1.80% | 8,500.00 |
-| **LUCK** | MCB Equity Fund | MCB Bank Ltd | Equity Mutual Fund | 1.20% | 5,200.00 |
-| **LUCK** | UBL Equity Fund | UBL Fund Managers Ltd | Equity Mutual Fund | 1.55% | 7,800.00 |
-| **LUCK** | AKD Equity Fund | AKD Securities Ltd | Equity Mutual Fund | 0.95% | 3,200.00 |
-| **EFERT** | Al Meezan Mutual Fund | Al Meezan Investments (Pvt) Ltd | Equity Mutual Fund | 3.10% | 15,000.00 |
-| **EFERT** | NBP Equity Fund | NBP Fund Management Ltd | Equity Mutual Fund | 2.25% | 8,500.00 |
-| **EFERT** | MCB Equity Fund | MCB Bank Ltd | Equity Mutual Fund | 1.75% | 5,200.00 |
-| **EFERT** | UBL Equity Fund | UBL Fund Managers Ltd | Equity Mutual Fund | 2.00% | 7,800.00 |
-| **EFERT** | AKD Equity Fund | AKD Securities Ltd | Equity Mutual Fund | 1.40% | 3,200.00 |
+| **BPL** | *No fund data available* | — | — | — | — |
+| **SHFA** | *No fund data available* | — | — | — | — |
+| **GDL** | *No fund data available* | — | — | — | — |
+| **PPL** | *No fund data available* | — | — | — | — |
+| **PIOC** | *No fund data available* | — | — | — | — |
