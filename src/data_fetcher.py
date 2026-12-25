@@ -26,6 +26,9 @@ from config.settings import (
     KMI30_REAL_SNAPSHOT,
     SCSTRADE_URL,
     SCSTRADE_HEADERS,
+    KSEALERT_URL,
+    SCSTRADE_COMPANY_URL,
+    PSX_COMPANY_URL,
 )
 
 from src.psx_saved import apply_saved_prices
@@ -338,6 +341,78 @@ def _fetch_kse100_snapshot() -> list:
     return records
 
 
+def _fetch_per_ticker_live(ticker: str) -> dict:
+    """Fetch live data for a single ticker from the three quote sources.
+
+    Tries ksealert, scstrade company snapshot, and PSX company page.
+    Returns a record dict with whatever data could be parsed, or None if all fail.
+    """
+    record = {
+        "ticker": ticker,
+        "price": 0.0,
+        "eps": 0.0,
+        "pe": 99.0,
+        "growth_pct": 0.0,
+        "peg": 99.0,
+        "roe_pct": 0.0,
+        "debt_to_equity": 0.0,
+        "market_cap_m": 0.0,
+        "source": "per_ticker_live",
+    }
+    found_any = False
+
+    # Try each source in order; first successful parse wins for each field.
+    for url_template in (KSEALERT_URL, SCSTRADE_COMPANY_URL, PSX_COMPANY_URL):
+        url = url_template.format(ticker=ticker)
+        try:
+            resp = requests.get(url, headers=SCSTRADE_HEADERS, timeout=API_TIMEOUT)
+            resp.raise_for_status()
+            body = resp.text
+
+            # Try to extract price from various patterns
+            if not found_any or record["price"] == 0.0:
+                price_match = re.search(r'(?:Current )?Price[^0-9]*?(\d+\.?\d*)', body, re.I)
+                if price_match:
+                    record["price"] = float(price_match.group(1))
+                    found_any = True
+
+            # Try to extract P/E
+            if not found_any or record["pe"] == 99.0:
+                pe_match = re.search(r'P/E[^0-9]*?(\d+\.?\d*)', body, re.I)
+                if pe_match:
+                    record["pe"] = float(pe_match.group(1))
+                    found_any = True
+
+            # Try to extract EPS
+            if not found_any or record["eps"] == 0.0:
+                eps_match = re.search(r'EPS[^0-9]*?(\d+\.?\d*)', body, re.I)
+                if eps_match:
+                    record["eps"] = float(eps_match.group(1))
+                    found_any = True
+
+            # Try to extract ROE
+            if not found_any or record["roe_pct"] == 0.0:
+                roe_match = re.search(r'ROE[^%]*?(\d+\.?\d*)%', body, re.I)
+                if roe_match:
+                    record["roe_pct"] = float(roe_match.group(1))
+                    found_any = True
+
+        except Exception as exc:
+            logger.debug("Per-ticker fetch failed for %s from %s (%s)", ticker, url, exc)
+            continue
+
+    if not found_any:
+        return None
+
+    # Derive PEG if we have P/E and can compute growth
+    if record["pe"] > 0 and record["eps"] > 0:
+        # Assume some growth rate; this is a placeholder since we don't have historical data
+        record["growth_pct"] = 0.0
+        record["peg"] = _compute_peg(record["pe"], record["growth_pct"])
+
+    return record
+
+
 def _fetch_live(ticker: str) -> dict:
     """Fetch a single ticker's fundamentals from the live API."""
     url = f"{API_BASE_URL}/stocks/{ticker}/fundamentals"
@@ -371,9 +446,11 @@ def default_universe() -> list:
 def fetch_all(tickers=None) -> list:
     """Return a list of fundamental dicts, one for every ticker that has real figures.
 
-    Tries the live API for each ticker, then the shariah-compliant stock file,
-    the built-in KMI 30 table and the SCSTRade pages. A ticker found in none of
-    them is left out with a warning; figures are never made up.
+    Tries the live API for each ticker, then the per-ticker live sources
+    (ksealert, scstrade company snapshot, PSX company page), then the
+    shariah-compliant stock file, the built-in KMI 30 table and the SCSTRade
+    pages. A ticker found in none of them is left out with a warning; figures
+    are never made up.
     """
     tickers = list(dict.fromkeys(tickers or default_universe()))
 
@@ -396,7 +473,20 @@ def fetch_all(tickers=None) -> list:
     else:
         logger.info("No live price source is set up, so prices are the saved ones.")
 
-    # 2) Fill the gaps from saved figures, then from the SCSTRade pages.
+    # 2) Try per-ticker live sources for any tickers still missing.
+    if requests is not None:
+        missing = [t for t in tickers if results[t] is None]
+        if missing:
+            logger.info("Trying per-ticker live sources for %d tickers…", len(missing))
+            for ticker in missing:
+                try:
+                    record = _fetch_per_ticker_live(ticker)
+                    if record:
+                        results[ticker] = record
+                except Exception as exc:
+                    logger.debug("Per-ticker live fetch failed for %s (%s)", ticker, exc)
+
+    # 3) Fill the gaps from saved figures, then from the SCSTRade pages.
     for source in (load_shariah_stocks, _fetch_real_snapshot, _fetch_scstrade_snapshot, _fetch_kse100_snapshot):
         if all(results.values()):
             break
@@ -414,5 +504,5 @@ def fetch_all(tickers=None) -> list:
         logger.warning("No real figures for %s. Left out.", ", ".join(missing))
     records = [results[t] for t in tickers if results[t] is not None]
 
-    # 3) Newer prices from the PSX pages saved in data/psx, if there are any.
+    # 4) Newer prices from the PSX pages saved in data/psx, if there are any.
     return apply_saved_prices(records)

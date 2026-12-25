@@ -20,6 +20,11 @@ SCSTRADE_HEADERS = {
     "Accept-Language": "en-US,en;q=0.9,tr;q=0.8",
 }
 
+# --- Per-ticker live quote URLs (ticker substituted at fetch time) ---
+KSEALERT_URL = "https://ksealert.com/quote/{ticker}"
+SCSTRADE_COMPANY_URL = "https://www.scstrade.com/stockscreening/SS_CompanySnapShot.aspx?symbol={ticker}"
+PSX_COMPANY_URL = "https://dps.psx.com.pk/company/{ticker}"
+
 # --- KMI30 constituent tickers (PSX KMI 30 Index, real constituents) ---
 KMI30_TICKERS = [
     "AIRLINK",
