@@ -477,14 +477,29 @@ def fetch_all(tickers=None) -> list:
     if requests is not None:
         missing = [t for t in tickers if results[t] is None]
         if missing:
-            logger.info("Trying per-ticker live sources for %d tickers…", len(missing))
-            for ticker in missing:
+            # Limit to first 10 tickers to avoid timeout with large universes
+            max_per_ticker_fetch = 10
+            tickers_to_try = missing[:max_per_ticker_fetch]
+            logger.info("Trying per-ticker live sources for %d of %d tickers…", len(tickers_to_try), len(missing))
+            consecutive_failures = 0
+            max_consecutive_failures = 5
+            
+            for ticker in tickers_to_try:
+                # Early termination if too many consecutive failures
+                if consecutive_failures >= max_consecutive_failures:
+                    logger.warning("Stopping per-ticker live fetch after %d consecutive failures.", consecutive_failures)
+                    break
+                    
                 try:
                     record = _fetch_per_ticker_live(ticker)
                     if record:
                         results[ticker] = record
+                        consecutive_failures = 0  # Reset on success
+                    else:
+                        consecutive_failures += 1
                 except Exception as exc:
                     logger.debug("Per-ticker live fetch failed for %s (%s)", ticker, exc)
+                    consecutive_failures += 1
 
     # 3) Fill the gaps from saved figures, then from the SCSTRade pages.
     for source in (load_shariah_stocks, _fetch_real_snapshot, _fetch_scstrade_snapshot, _fetch_kse100_snapshot):
