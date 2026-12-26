@@ -129,6 +129,15 @@ FUND_HOLDINGS_FILE = os.path.join(
 # Placeholder for future MUFAP integration (not currently used).
 MUFAP_BASE_URL = "https://www.mufap.org.pk"
 
+# --- Qualitative tags ---
+# Path to the optional tags TSV file (data/tags.tsv).
+# Columns: TICKER, TAG.
+TAGS_FILE = os.path.join(
+    os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+    "data",
+    "tags.tsv",
+)
+
 # --- Output ---
 TOP_N = 25
 OUTPUT_DIR = "output"
