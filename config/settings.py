@@ -104,7 +104,7 @@ MIN_RETURN_PCT = 10.0       # minimum expected annual return (%) for a pick
 MIN_EXPECTED_RETURN = MIN_RETURN_PCT
 
 # --- Return projection settings ---
-PROJECTION_YEARS = 2.5      # number of years for projected return calculation
+PROJECTION_YEARS = 2.0      # number of years for projected return calculation
 MAX_RETURN_PE_THRESHOLD = 20.0  # PE threshold for maximum return calculation (PE expansion target)
 
 # --- Scoring weights (must sum to 1.0) ---
@@ -133,7 +133,7 @@ MUFAP_BASE_URL = "https://www.mufap.org.pk"
 TOP_N = 25
 OUTPUT_DIR = "output"
 
-# --- Recommended 18-stock portfolio for PKR 40 million, 2.5-year horizon ---
+# --- Recommended 18-stock portfolio for PKR 40 million, 2-year horizon ---
 # Each entry: ticker -> target allocation percentage (must sum to 100).
 # Based on KMI 30 inclusion, fund manager interest, ROE, P/E, and sector diversification.
 RECOMMENDED_PORTFOLIO = {
