@@ -78,8 +78,9 @@ def load_shariah_stocks(path: str = None) -> list:
             growth_pct = 0.0
             exp_pe = _to_float(row.get("EXP P/E"))
             if pe is not None and pe > 0 and exp_pe is not None and exp_pe > 0:
-                # If EXP P/E < P/E, earnings are expected to grow
-                growth_pct = ((pe - exp_pe) / pe) * 100.0
+                # If EXP P/E < P/E, earnings are expected to grow (positive growth)
+                # If EXP P/E > P/E, earnings are expected to decline (negative growth)
+                growth_pct = ((exp_pe - pe) / pe) * 100.0
             
             records.append({
                 "ticker": ticker,
