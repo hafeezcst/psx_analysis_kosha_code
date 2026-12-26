@@ -15,9 +15,6 @@ try:
 except ImportError:  # pragma: no cover
     requests = None
 
-import sys
-import os
-
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 from config.settings import (
     API_BASE_URL,
@@ -267,72 +264,7 @@ def _fetch_scstrade_snapshot() -> list:
         # Derive growth_pct from P/E and EXP P/E (same logic as load_shariah_stocks)
         growth_pct = 0.0
         if pe is not None and pe > 0 and exp_pe is not None and exp_pe > 0:
-            growth_pct = ((pe - exp_pe) / pe) * 100.0
-
-        records.append({
-            "ticker": ticker,
-            "price": price if price is not None else 0.0,
-            "eps": eps if eps is not None else 0.0,
-            "pe": pe if pe is not None else 99.0,
-            "growth_pct": growth_pct,
-            "peg": _compute_peg(pe, growth_pct),
-            "roe_pct": roe if roe is not None else 0.0,
-            "debt_to_equity": 0.0,
-            "market_cap_m": 0.0,
-            "source": "scstrade",
-        })
-    if not records:
-        raise ValueError("no ticker rows parsed from the SCSTRade table")
-    return records
-
-
-def _fetch_kse100_snapshot() -> list:
-    """Parse the SCSTRade KSE 100 valuation table (real PSX constituents).
-
-    The page columns are: Symbol, Name, Price, EPS Annual, EPS Latest,
-    P/E, Exp P/E, Price to BV, ROE, ROA, Dividend Yield, Avg 52 Weeks Vol.
-    PEG and D/E are not on the page, so they are set to neutral values
-    (99.0 / 0.0) rather than invented.
-    """
-    resp = requests.get(
-        SCSTRADE_URL, headers=SCSTRADE_HEADERS, timeout=API_TIMEOUT
-    )
-    resp.raise_for_status()
-
-    parser = _TableParser()
-    parser.feed(resp.text)
-    if not parser.rows:
-        raise ValueError("no table found on the SCSTRade page")
-
-    header = [c.lower() for c in parser.rows[0]]
-
-    col_ticker = _find_col(header, "symbol", "ticker", "code", "hisse")
-    col_price = _find_col(header, "price")
-    col_eps = _find_col(header, "eps annual")
-    col_pe = _find_col(header, "p/e", "pe", "f/k")
-    col_exp_pe = _find_col(header, "exp p/e", "exp pe")
-    col_roe = _find_col(header, "roe")
-    if col_ticker is None:
-        raise ValueError("could not identify the symbol column in the SCSTRade table")
-
-    records = []
-    for row in parser.rows[1:]:
-        if col_ticker >= len(row):
-            continue
-        ticker = re.sub(r"[^A-Za-z0-9]", "", row[col_ticker]).upper()
-        if not ticker:
-            continue
-
-        price = _cell_val(row, col_price)
-        eps = _cell_val(row, col_eps)
-        pe = _cell_val(row, col_pe)
-        roe = _cell_val(row, col_roe)
-        exp_pe = _cell_val(row, col_exp_pe)
-
-        # Derive growth_pct from P/E and EXP P/E (same logic as load_shariah_stocks)
-        growth_pct = 0.0
-        if pe is not None and pe > 0 and exp_pe is not None and exp_pe > 0:
-            growth_pct = ((pe - exp_pe) / pe) * 100.0
+            growth_pct = ((exp_pe - pe) / pe) * 100.0
 
         records.append({
             "ticker": ticker,
@@ -527,7 +459,7 @@ def fetch_all(tickers=None) -> list:
                     consecutive_failures += 1
 
     # 3) Fill the gaps from saved figures, then from the SCSTRade pages.
-    for source in (load_shariah_stocks, _fetch_real_snapshot, _fetch_scstrade_snapshot, _fetch_kse100_snapshot):
+    for source in (load_shariah_stocks, _fetch_real_snapshot, _fetch_scstrade_snapshot):
         if all(results.values()):
             break
         try:
