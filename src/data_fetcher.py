@@ -372,31 +372,46 @@ def _fetch_per_ticker_live(ticker: str) -> dict:
 
             # Try to extract price from various patterns
             if not found_any or record["price"] == 0.0:
-                price_match = re.search(r'(?:Current )?Price[^0-9]*?(\d+\.?\d*)', body, re.I)
+                # Look for "Rs. XXX.XX" or "Price: XXX.XX" patterns
+                price_match = re.search(r'(?:Rs\.?\s*|Price[^0-9]*?)(\d+\.?\d*)', body, re.I)
                 if price_match:
-                    record["price"] = float(price_match.group(1))
-                    found_any = True
+                    price_val = _to_float(price_match.group(1))
+                    if price_val and price_val > 1.0:  # Sanity check: prices should be > 1
+                        record["price"] = price_val
+                        found_any = True
 
-            # Try to extract P/E
+            # Try to extract P/E - look for more specific patterns
             if not found_any or record["pe"] == 99.0:
-                pe_match = re.search(r'P/E[^0-9]*?(\d+\.?\d*)', body, re.I)
+                # Look for "P/E: X.XX" or similar patterns with context
+                pe_match = re.search(r'P/?E\s*[:\s]*?(\d+\.?\d*)', body, re.I)
                 if pe_match:
-                    record["pe"] = float(pe_match.group(1))
-                    found_any = True
+                    pe_val = _to_float(pe_match.group(1))
+                    # Sanity check: P/E should be reasonable (0.1 to 100)
+                    if pe_val and 0.1 <= pe_val <= 100.0:
+                        record["pe"] = pe_val
+                        found_any = True
 
-            # Try to extract EPS
+            # Try to extract EPS - look for specific patterns
             if not found_any or record["eps"] == 0.0:
-                eps_match = re.search(r'EPS[^0-9]*?(\d+\.?\d*)', body, re.I)
+                # Look for "EPS: X.XX" or similar
+                eps_match = re.search(r'EPS\s*[:\s]*?(\d+\.?\d*)', body, re.I)
                 if eps_match:
-                    record["eps"] = float(eps_match.group(1))
-                    found_any = True
+                    eps_val = _to_float(eps_match.group(1))
+                    # Sanity check: EPS should be reasonable
+                    if eps_val and abs(eps_val) < 1000.0:
+                        record["eps"] = eps_val
+                        found_any = True
 
-            # Try to extract ROE
+            # Try to extract ROE - look for percentage patterns
             if not found_any or record["roe_pct"] == 0.0:
-                roe_match = re.search(r'ROE[^%]*?(\d+\.?\d*)%', body, re.I)
+                # Look for "ROE: X.XX%" or similar
+                roe_match = re.search(r'ROE\s*[:\s]*?(\d+\.?\d*)\s*%', body, re.I)
                 if roe_match:
-                    record["roe_pct"] = float(roe_match.group(1))
-                    found_any = True
+                    roe_val = _to_float(roe_match.group(1))
+                    # Sanity check: ROE should be reasonable (-100 to 100)
+                    if roe_val is not None and -100.0 <= roe_val <= 100.0:
+                        record["roe_pct"] = roe_val
+                        found_any = True
 
         except Exception as exc:
             logger.debug("Per-ticker fetch failed for %s from %s (%s)", ticker, url, exc)
