@@ -12,6 +12,7 @@ from src.data_fetcher import default_universe, fetch_all
 from src.analysis import rank_stocks
 from src.report import write_reports
 from src.fund_holdings import annotate_with_fund_holdings
+from src.tags import annotate_with_tags
 
 logger = logging.getLogger("psx_analysis")
 
@@ -96,6 +97,9 @@ def main(argv=None):
 
     logger.info("Annotating with fund holdings data…")
     ranked = annotate_with_fund_holdings(ranked)
+
+    logger.info("Annotating with qualitative tags…")
+    ranked = annotate_with_tags(ranked)
 
     # When --portfolio is set, filter to the recommended 18 tickers and use
     # fixed target allocation weights instead of score-proportional ones.
