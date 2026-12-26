@@ -58,6 +58,10 @@ def load_shariah_stocks(path: str = None) -> list:
             ticker = re.sub(r"[^A-Za-z0-9]", "", row.get("SYMBOL") or "").upper()
             if not ticker:
                 continue
+            # Skip stocks explicitly marked as non-compliant
+            name = (row.get("NAME") or "").strip()
+            if "NON-COMPLIANT" in name.upper():
+                continue
             price = _to_float(row.get("PRICE"))
             pe = _to_float(row.get("P/E"))
             roe = _to_float(row.get("ROE"))
@@ -81,6 +85,11 @@ def load_shariah_stocks(path: str = None) -> list:
                 # If EXP P/E < P/E, earnings are expected to grow (positive growth)
                 # If EXP P/E > P/E, earnings are expected to decline (negative growth)
                 growth_pct = ((exp_pe - pe) / pe) * 100.0
+            # Cap extreme growth values to prevent absurd projected returns
+            # (e.g. MRNS has +216% implied growth which would yield ~1700% projected return)
+            MAX_GROWTH_PCT = 200.0
+            if growth_pct > MAX_GROWTH_PCT:
+                growth_pct = MAX_GROWTH_PCT
             
             records.append({
                 "ticker": ticker,
