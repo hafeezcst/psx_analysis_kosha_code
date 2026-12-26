@@ -74,20 +74,16 @@ def load_shariah_stocks(path: str = None) -> list:
                     debt_to_equity = derived_de
             
             # Derive expected return from P/E and EXP P/E
-            # Expected return ≈ (EXP P/E - P/E) / P/E * 100
+            # Expected return ≈ (P/E / EXP P/E - 1) * 100
             # This represents the earnings growth implied by the P/E compression
             growth_pct = 0.0
             exp_pe = _to_float(row.get("EXP P/E"))
             if pe is not None and pe > 0 and exp_pe is not None and exp_pe > 0:
-                # If EXP P/E < P/E, earnings are expected to grow (positive growth)
-                # If EXP P/E > P/E, earnings are expected to decline (negative growth)
-                growth_pct = ((exp_pe - pe) / pe) * 100.0
-            # Cap extreme growth values to prevent absurd projected returns
-            # (e.g. MRNS has +216% implied growth which would yield ~1700% projected return)
-            MAX_GROWTH_PCT = 200.0
-            if growth_pct > MAX_GROWTH_PCT:
-                growth_pct = MAX_GROWTH_PCT
-            
+                # If EXP P/E > P/E, earnings are expected to grow (positive growth)
+                # If EXP P/E < P/E, earnings are expected to decline (negative growth)
+                growth_pct = ((pe / exp_pe) - 1.0) * 100.0
+            growth_pct = _cap_growth(growth_pct)
+
             records.append({
                 "ticker": ticker,
                 "name": (row.get("NAME") or "").strip(),
@@ -158,6 +154,19 @@ def _to_float(text: str):
         return float(cleaned)
     except ValueError:
         return None
+
+
+# Cap extreme growth values to prevent absurd projected returns
+# (e.g. GWLC has an EXP P/E of 524.5 against a P/E of 7.62, which would
+# otherwise yield a projected return in the thousands of percent).
+MAX_GROWTH_PCT = 200.0
+
+
+def _cap_growth(growth_pct: float) -> float:
+    """Clamp an implied earnings growth rate to +/- MAX_GROWTH_PCT."""
+    if growth_pct is None:
+        return 0.0
+    return max(-MAX_GROWTH_PCT, min(MAX_GROWTH_PCT, growth_pct))
 
 
 def _compute_peg(pe, growth_pct):
@@ -264,7 +273,8 @@ def _fetch_scstrade_snapshot() -> list:
         # Derive growth_pct from P/E and EXP P/E (same logic as load_shariah_stocks)
         growth_pct = 0.0
         if pe is not None and pe > 0 and exp_pe is not None and exp_pe > 0:
-            growth_pct = ((exp_pe - pe) / pe) * 100.0
+            growth_pct = ((pe / exp_pe) - 1.0) * 100.0
+        growth_pct = _cap_growth(growth_pct)
 
         records.append({
             "ticker": ticker,
