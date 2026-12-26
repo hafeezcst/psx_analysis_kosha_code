@@ -14,6 +14,7 @@ from config.settings import (
     PROJECTION_YEARS,
     MAX_RETURN_PE_THRESHOLD,
 )
+from src.data_fetcher import _cap_growth
 
 logger = logging.getLogger(__name__)
 
@@ -73,7 +74,7 @@ def score_stock(record: dict) -> dict:
     )
 
     # Earnings growth rate (historical or implied from P/E compression)
-    earnings_growth_rate = record.get("growth_pct", 0.0)
+    earnings_growth_rate = _cap_growth(record.get("growth_pct", 0.0))
 
     # Projected return over PROJECTION_YEARS years based on earnings growth
     # Formula: (1 + growth_rate/100) ^ years - 1
