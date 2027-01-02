@@ -109,6 +109,24 @@ DEFAULT_WEIGHTS = {
     "liq": 0.20,   # liquidity (market cap + volume)
 }
 
+# Strategy presets for different investment mandates
+STRATEGY_PRESETS = {
+    "balanced": {
+        "pe": 0.30,    # Value (PE / Earnings Yield)
+        "roe": 0.30,   # Quality (ROE / Margins)
+        "mom": 0.25,   # Momentum (6M–12M Return)
+        "div": 0.15,   # Yield (Div / Payout)
+        "liq": 0.0,    # Liquidity (pass/fail gate only)
+    },
+    "defensive": {
+        "pe": 0.30,    # Value (PE / Earnings Yield)
+        "roe": 0.25,   # Quality (ROE / Margins)
+        "mom": 0.15,   # Momentum (6M–12M Return)
+        "div": 0.30,   # Yield (Div / Payout)
+        "liq": 0.0,    # Liquidity (pass/fail gate only)
+    },
+}
+
 # Dividend yields above this are treated as suspicious (one-off payments /
 # collapsing share prices) and winsorised before scoring.
 DIV_YIELD_CAP = 25.0
@@ -856,10 +874,19 @@ def build_report_text(entry_rows, exit_rows, scope, weights, total_scored):
 # Main
 # --------------------------------------------------------------------------
 
-def parse_weights(spec):
-    weights = dict(DEFAULT_WEIGHTS)
+def parse_weights(spec, strategy=None):
+    """Parse weight specification. If strategy is given, use that preset as base."""
+    if strategy:
+        if strategy not in STRATEGY_PRESETS:
+            raise SystemExit("Unknown strategy '%s'. Use one of: %s"
+                             % (strategy, ", ".join(sorted(STRATEGY_PRESETS))))
+        weights = dict(STRATEGY_PRESETS[strategy])
+    else:
+        weights = dict(DEFAULT_WEIGHTS)
+    
     if not spec:
         return weights
+    
     for part in spec.split(","):
         part = part.strip()
         if not part:
@@ -902,6 +929,10 @@ def main():
                    help="minimum market capitalisation filter (PKR)")
     p.add_argument("--min-volume", type=float, default=10000, metavar="SHARES",
                    help="minimum 10-day average daily volume filter")
+    p.add_argument("--strategy", type=str, default=None, metavar="NAME",
+                   help="use a predefined strategy preset: balanced (30%% value, 30%% quality, "
+                        "25%% momentum, 15%% yield) or defensive (30%% value, 25%% quality, "
+                        "15%% momentum, 30%% yield)")
     p.add_argument("--weights", type=str, default=None, metavar="SPEC",
                    help="factor weights, e.g. 'pe=0.4,roe=0.2,div=0.2,mom=0.1,"
                         "liq=0.1' (keys: pe, roe, div, mom, liq)")
@@ -924,7 +955,7 @@ def main():
                         "(business + financial screens; use --no-shariah to disable)")
     args = p.parse_args()
 
-    weights = parse_weights(args.weights)
+    weights = parse_weights(args.weights, strategy=args.strategy)
 
     # ---- fetch -------------------------------------------------------
     tickers = None
