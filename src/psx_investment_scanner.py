@@ -12,6 +12,7 @@ a configurable multi-factor scoring model built on live fundamentals:
   * Quality      — return on equity (higher is better)
   * Income       — current dividend yield (higher is better, winsorized)
   * Momentum     — 1-year price performance (higher is better)
+  * Monthly Momentum — 1-month price performance (higher is better)
   * Liquidity    — market capitalisation + 10-day average volume
 
 Data source: TradingView's public market scanner endpoint for the
@@ -92,7 +93,7 @@ SCAN_COLUMNS = [
     "net_margin",
     "current_ratio",
     "Perf.W",                      # 1-week performance %
-    "Perf.1M",
+    "Perf.1M",                     # 1-month performance %
     "Perf.6M",
     "Perf.Y",                      # 1-year performance %
     "price_52_week_high",
@@ -105,7 +106,8 @@ DEFAULT_WEIGHTS = {
     "pe": 0.25,    # value
     "roe": 0.20,   # quality
     "div": 0.20,   # income
-    "mom": 0.15,   # momentum (1-year performance)
+    "mom": 0.10,   # momentum (1-year performance)
+    "mom_m": 0.05, # monthly momentum (1-month performance)
     "liq": 0.20,   # liquidity (market cap + volume)
 }
 
@@ -114,14 +116,16 @@ STRATEGY_PRESETS = {
     "balanced": {
         "pe": 0.30,    # Value (PE / Earnings Yield)
         "roe": 0.30,   # Quality (ROE / Margins)
-        "mom": 0.25,   # Momentum (6M–12M Return)
+        "mom": 0.20,   # Momentum (1Y Return)
+        "mom_m": 0.05, # Monthly Momentum (1M Return)
         "div": 0.15,   # Yield (Div / Payout)
         "liq": 0.0,    # Liquidity (pass/fail gate only)
     },
     "defensive": {
         "pe": 0.30,    # Value (PE / Earnings Yield)
         "roe": 0.25,   # Quality (ROE / Margins)
-        "mom": 0.15,   # Momentum (6M–12M Return)
+        "mom": 0.10,   # Momentum (1Y Return)
+        "mom_m": 0.05, # Monthly Momentum (1M Return)
         "div": 0.30,   # Yield (Div / Payout)
         "liq": 0.0,    # Liquidity (pass/fail gate only)
     },
@@ -345,6 +349,9 @@ def score_rows(rows, weights):
     mom_scores = _percentile_scores(
         [_to_float(r.get("Perf.Y")) for r in rows], missing=50.0)
 
+    mom_m_scores = _percentile_scores(
+        [_to_float(r.get("Perf.1M")) for r in rows], missing=50.0)
+
     liq_raw = []
     for r in rows:
         mcap = _to_float(r.get("market_cap_basic"))
@@ -365,12 +372,14 @@ def score_rows(rows, weights):
         r["_score_roe"] = roe_scores[i]
         r["_score_div"] = div_scores[i]
         r["_score_mom"] = mom_scores[i]
+        r["_score_mom_m"] = mom_m_scores[i]
         r["_score_liq"] = liq_scores[i]
         r["_total"] = (
             w.get("pe", 0) * pe_scores[i]
             + w.get("roe", 0) * roe_scores[i]
             + w.get("div", 0) * div_scores[i]
             + w.get("mom", 0) * mom_scores[i]
+            + w.get("mom_m", 0) * mom_m_scores[i]
             + w.get("liq", 0) * liq_scores[i]
         )
     rows.sort(key=lambda r: r["_total"], reverse=True)
@@ -483,7 +492,7 @@ def _grid(header, lines):
 
 def entry_table_lines(rows):
     header = ("RK", "SYMBOL", "COMPANY", "SECTOR", "PRICE", "MCAP(B)",
-              "P/E", "ROE%", "DIV%", "1Y%", "VOL10D", "SCORE")
+              "P/E", "ROE%", "DIV%", "1M%", "1Y%", "VOL10D", "SCORE")
     lines = []
     for i, r in enumerate(rows, 1):
         mcap_b = _to_float(r.get("market_cap_basic"))
@@ -498,6 +507,7 @@ def entry_table_lines(rows):
             _fmt(_to_float(r.get("price_earnings_ttm"))),
             _fmt(_to_float(r.get("return_on_equity"))),
             _fmt(_to_float(r.get("dividends_yield_current"))),
+            _fmt(_to_float(r.get("Perf.1M"))),
             _fmt(_to_float(r.get("Perf.Y"))),
             _fmt(_to_float(r.get("average_volume_10d_calc"))),
             "{:.1f}".format(r.get("_total", 0.0)),
@@ -537,7 +547,7 @@ def exit_reasons(r):
 
 def exit_table_lines(rows):
     header = ("RK", "SYMBOL", "COMPANY", "SECTOR", "PRICE", "MCAP(B)",
-              "P/E", "ROE%", "DIV%", "1Y%", "SCORE", "EXIT REASONS")
+              "P/E", "ROE%", "DIV%", "1M%", "1Y%", "SCORE", "EXIT REASONS")
     lines = []
     for i, r in enumerate(rows, 1):
         mcap_b = _to_float(r.get("market_cap_basic"))
@@ -552,6 +562,7 @@ def exit_table_lines(rows):
             _fmt(_to_float(r.get("price_earnings_ttm"))),
             _fmt(_to_float(r.get("return_on_equity"))),
             _fmt(_to_float(r.get("dividends_yield_current"))),
+            _fmt(_to_float(r.get("Perf.1M"))),
             _fmt(_to_float(r.get("Perf.Y"))),
             "{:.1f}".format(r.get("_total", 0.0)),
             _truncate(exit_reasons(r), 42),
@@ -570,7 +581,7 @@ def print_exit_table(rows, total_scored):
 def print_factor_breakdown(rows, n):
     print("\nFactor scores for top %d (0-100 percentile within the universe):" % n)
     header = ("RK", "SYMBOL", "VALUE(P/E)", "QUALITY(ROE)", "INCOME(DIV)",
-              "MOMENTUM(1Y)", "LIQUIDITY", "TOTAL")
+              "MOMENTUM(1Y)", "MOMENTUM(1M)", "LIQUIDITY", "TOTAL")
     lines = []
     for i, r in enumerate(rows[:n], 1):
         lines.append((
@@ -580,6 +591,7 @@ def print_factor_breakdown(rows, n):
             "{:.0f}".format(r.get("_score_roe", 0)),
             "{:.0f}".format(r.get("_score_div", 0)),
             "{:.0f}".format(r.get("_score_mom", 0)),
+            "{:.0f}".format(r.get("_score_mom_m", 0)),
             "{:.0f}".format(r.get("_score_liq", 0)),
             "{:.1f}".format(r.get("_total", 0.0)),
         ))
@@ -589,11 +601,11 @@ def print_factor_breakdown(rows, n):
 def export_csv(rows, path):
     fields = ["rank", "symbol", "company", "sector", "industry", "price",
               "market_cap_pkr", "pe_ttm", "eps_ttm", "roe_pct", "roa_pct",
-              "dividend_yield_pct", "perf_1y_pct", "perf_6m_pct",
+              "dividend_yield_pct", "perf_1m_pct", "perf_1y_pct", "perf_6m_pct",
               "avg_volume_10d", "net_income_ttm", "total_debt_pkr",
               "net_margin_pct",
               "current_ratio", "score_value", "score_quality",
-              "score_income", "score_momentum", "score_liquidity",
+              "score_income", "score_momentum", "score_momentum_monthly", "score_liquidity",
               "total_score"]
     with open(path, "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
@@ -612,6 +624,7 @@ def export_csv(rows, path):
                 _to_float(r.get("return_on_equity")),
                 _to_float(r.get("return_on_assets")),
                 _to_float(r.get("dividends_yield_current")),
+                _to_float(r.get("Perf.1M")),
                 _to_float(r.get("Perf.Y")),
                 _to_float(r.get("Perf.6M")),
                 _to_float(r.get("average_volume_10d_calc")),
@@ -623,6 +636,7 @@ def export_csv(rows, path):
                 round(r.get("_score_roe", 0), 1),
                 round(r.get("_score_div", 0), 1),
                 round(r.get("_score_mom", 0), 1),
+                round(r.get("_score_mom_m", 0), 1),
                 round(r.get("_score_liq", 0), 1),
                 round(r.get("_total", 0), 2),
             ])
@@ -1029,12 +1043,14 @@ def main():
             "pe_ttm": _to_float(r.get("price_earnings_ttm")),
             "roe_pct": _to_float(r.get("return_on_equity")),
             "dividend_yield_pct": _to_float(r.get("dividends_yield_current")),
+            "perf_1m_pct": _to_float(r.get("Perf.1M")),
             "perf_1y_pct": _to_float(r.get("Perf.Y")),
             "factor_scores": {
                 "value": round(r.get("_score_pe", 0), 1),
                 "quality": round(r.get("_score_roe", 0), 1),
                 "income": round(r.get("_score_div", 0), 1),
                 "momentum": round(r.get("_score_mom", 0), 1),
+                "momentum_monthly": round(r.get("_score_mom_m", 0), 1),
                 "liquidity": round(r.get("_score_liq", 0), 1),
             },
             "total_score": round(r.get("_total", 0), 2),
@@ -1049,6 +1065,7 @@ def main():
             "pe_ttm": _to_float(r.get("price_earnings_ttm")),
             "roe_pct": _to_float(r.get("return_on_equity")),
             "dividend_yield_pct": _to_float(r.get("dividends_yield_current")),
+            "perf_1m_pct": _to_float(r.get("Perf.1M")),
             "perf_1y_pct": _to_float(r.get("Perf.Y")),
             "exit_reasons": exit_reasons(r),
             "total_score": round(r.get("_total", 0), 2),
