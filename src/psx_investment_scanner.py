@@ -291,6 +291,13 @@ def _to_float(v):
         return None
 
 
+def _avg_monthly_gain(perf_y):
+    """Calculate average monthly gain from yearly performance percentage."""
+    if perf_y is None:
+        return None
+    return perf_y / 12.0
+
+
 def _percentile_scores(values, missing=0.0, invert=False):
     """
     Map a list of numbers (None allowed) to 0..100 percentile scores.
@@ -492,11 +499,13 @@ def _grid(header, lines):
 
 def entry_table_lines(rows):
     header = ("RK", "SYMBOL", "COMPANY", "SECTOR", "PRICE", "MCAP(B)",
-              "P/E", "ROE%", "DIV%", "1M%", "1Y%", "VOL10D", "SCORE")
+              "P/E", "ROE%", "DIV%", "1M%", "1Y%", "AVG/MO%", "VOL10D", "SCORE")
     lines = []
     for i, r in enumerate(rows, 1):
         mcap_b = _to_float(r.get("market_cap_basic"))
         mcap_b = "{:,.1f}".format(mcap_b / 1e9) if mcap_b else "--"
+        perf_y = _to_float(r.get("Perf.Y"))
+        avg_mo = _avg_monthly_gain(perf_y)
         lines.append((
             str(i),
             _truncate(r.get("_symbol") or r.get("name"), 8),
@@ -508,7 +517,8 @@ def entry_table_lines(rows):
             _fmt(_to_float(r.get("return_on_equity"))),
             _fmt(_to_float(r.get("dividends_yield_current"))),
             _fmt(_to_float(r.get("Perf.1M"))),
-            _fmt(_to_float(r.get("Perf.Y"))),
+            _fmt(perf_y),
+            _fmt(avg_mo),
             _fmt(_to_float(r.get("average_volume_10d_calc"))),
             "{:.1f}".format(r.get("_total", 0.0)),
         ))
@@ -547,11 +557,13 @@ def exit_reasons(r):
 
 def exit_table_lines(rows):
     header = ("RK", "SYMBOL", "COMPANY", "SECTOR", "PRICE", "MCAP(B)",
-              "P/E", "ROE%", "DIV%", "1M%", "1Y%", "SCORE", "EXIT REASONS")
+              "P/E", "ROE%", "DIV%", "1M%", "1Y%", "AVG/MO%", "SCORE", "EXIT REASONS")
     lines = []
     for i, r in enumerate(rows, 1):
         mcap_b = _to_float(r.get("market_cap_basic"))
         mcap_b = "{:,.1f}".format(mcap_b / 1e9) if mcap_b else "--"
+        perf_y = _to_float(r.get("Perf.Y"))
+        avg_mo = _avg_monthly_gain(perf_y)
         lines.append((
             str(i),
             _truncate(r.get("_symbol") or r.get("name"), 8),
@@ -563,7 +575,8 @@ def exit_table_lines(rows):
             _fmt(_to_float(r.get("return_on_equity"))),
             _fmt(_to_float(r.get("dividends_yield_current"))),
             _fmt(_to_float(r.get("Perf.1M"))),
-            _fmt(_to_float(r.get("Perf.Y"))),
+            _fmt(perf_y),
+            _fmt(avg_mo),
             "{:.1f}".format(r.get("_total", 0.0)),
             _truncate(exit_reasons(r), 42),
         ))
@@ -601,7 +614,7 @@ def print_factor_breakdown(rows, n):
 def export_csv(rows, path):
     fields = ["rank", "symbol", "company", "sector", "industry", "price",
               "market_cap_pkr", "pe_ttm", "eps_ttm", "roe_pct", "roa_pct",
-              "dividend_yield_pct", "perf_1m_pct", "perf_1y_pct", "perf_6m_pct",
+              "dividend_yield_pct", "perf_1m_pct", "perf_1y_pct", "avg_monthly_gain_pct", "perf_6m_pct",
               "avg_volume_10d", "net_income_ttm", "total_debt_pkr",
               "net_margin_pct",
               "current_ratio", "score_value", "score_quality",
@@ -611,6 +624,8 @@ def export_csv(rows, path):
         w = csv.writer(f)
         w.writerow(fields)
         for i, r in enumerate(rows, 1):
+            perf_y = _to_float(r.get("Perf.Y"))
+            avg_mo = _avg_monthly_gain(perf_y)
             w.writerow([
                 i,
                 r.get("_symbol"),
@@ -625,7 +640,8 @@ def export_csv(rows, path):
                 _to_float(r.get("return_on_assets")),
                 _to_float(r.get("dividends_yield_current")),
                 _to_float(r.get("Perf.1M")),
-                _to_float(r.get("Perf.Y")),
+                perf_y,
+                avg_mo,
                 _to_float(r.get("Perf.6M")),
                 _to_float(r.get("average_volume_10d_calc")),
                 _to_float(r.get("net_income_ttm")),
@@ -1045,6 +1061,7 @@ def main():
             "dividend_yield_pct": _to_float(r.get("dividends_yield_current")),
             "perf_1m_pct": _to_float(r.get("Perf.1M")),
             "perf_1y_pct": _to_float(r.get("Perf.Y")),
+            "avg_monthly_gain_pct": _avg_monthly_gain(_to_float(r.get("Perf.Y"))),
             "factor_scores": {
                 "value": round(r.get("_score_pe", 0), 1),
                 "quality": round(r.get("_score_roe", 0), 1),
@@ -1067,6 +1084,7 @@ def main():
             "dividend_yield_pct": _to_float(r.get("dividends_yield_current")),
             "perf_1m_pct": _to_float(r.get("Perf.1M")),
             "perf_1y_pct": _to_float(r.get("Perf.Y")),
+            "avg_monthly_gain_pct": _avg_monthly_gain(_to_float(r.get("Perf.Y"))),
             "exit_reasons": exit_reasons(r),
             "total_score": round(r.get("_total", 0), 2),
         } for i, r in enumerate(exit_rows, 1)]
