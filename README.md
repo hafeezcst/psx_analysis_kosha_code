@@ -15,3 +15,28 @@ prices are from.
 
 Saved pages are for your own use: `data/` is ignored by Git. Do not commit them
 to a public repository.
+
+## Live PSX Investment Scanner
+
+A standalone scanner that fetches live PSX fundamentals from TradingView's public
+scanner endpoint (no API key required) and ranks stocks using multi-factor scoring:
+Value (P/E), Quality (ROE), Income (dividend yield), Momentum (1-year performance),
+and Liquidity (market cap + volume).
+
+Run it directly:
+
+```bash
+python3 src/psx_investment_scanner.py --top 25
+python3 src/psx_investment_scanner.py --exit-top 20
+python3 src/psx_investment_scanner.py --tickers HBL,UBL,OGDC
+python3 src/psx_investment_scanner.py --sector bank
+python3 src/psx_investment_scanner.py --export picks.csv
+python3 src/psx_investment_scanner.py --weights pe=0.4,div=0.3,roe=0.1,mom=0.1,liq=0.1
+python3 src/psx_investment_scanner.py --notify all
+python3 src/psx_investment_scanner.py --no-shariah
+python3 src/psx_investment_scanner.py --json
+```
+
+The scanner uses only the Python standard library (no pip installs needed).
+Shariah screening is enabled by default; use `--no-shariah` to disable it.
+Recommendation lists are clamped to 20–25 stocks per user policy.
